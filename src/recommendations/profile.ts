@@ -22,6 +22,9 @@ export type EraProfile = {
 /** What the titles the user hid or rated low have in common. */
 export type NegativeTaste = {
   genres: Affinity
+  keywords: Affinity
+  people: Affinity
+  cast: Affinity
   languages: Map<string, number>
   decades: Map<number, number>
   kinds: Record<MediaKind, number>
@@ -154,6 +157,9 @@ export function buildProfile(
   const kinds = accumulator<MediaKind>()
 
   const negativeGenres = accumulator<number>()
+  const negativeKeywords = accumulator<number>()
+  const negativePeople = accumulator<number>()
+  const negativeCast = accumulator<number>()
   const negativeLanguages = accumulator<string>()
   const negativeDecades = accumulator<number>()
   const negativeKinds = accumulator<MediaKind>()
@@ -165,7 +171,9 @@ export function buildProfile(
   let positiveYearCount = 0
   let negativeTotal = 0
 
-  for (const { key, weight } of signals) {
+  const informative = signals.filter((signal) => Math.abs(signal.weight) > 0.01)
+
+  for (const { key, weight } of informative) {
     const f = features.get(key)
     if (!f) continue
 
@@ -190,6 +198,9 @@ export function buildProfile(
       const magnitude = -weight
 
       f.genres.forEach((id) => add(negativeGenres, id, magnitude))
+      f.keywords.forEach((id) => add(negativeKeywords, id, magnitude))
+      f.people.forEach((id) => add(negativePeople, id, magnitude))
+      f.cast.forEach((id) => add(negativeCast, id, magnitude))
       if (f.language) add(negativeLanguages, f.language, magnitude)
       if (f.year) add(negativeDecades, Math.floor(f.year / 10) * 10, magnitude)
       add(negativeKinds, f.kind, magnitude)
@@ -222,6 +233,9 @@ export function buildProfile(
     },
     negative: {
       genres: finish(negativeGenres, negativeTotal),
+      keywords: finish(negativeKeywords, negativeTotal),
+      people: finish(negativePeople, negativeTotal),
+      cast: finish(negativeCast, negativeTotal),
       languages: finish(negativeLanguages, negativeTotal),
       decades: finish(negativeDecades, negativeTotal),
       kinds: {
@@ -230,25 +244,27 @@ export function buildProfile(
       },
       strength: Math.min(1, negativeTotal / REC.negativeConfidence),
     },
-    seeds: pickSeeds(signals, features),
-    signalCount: signals.length,
-    confidence: Math.min(1, signals.length / REC.fullConfidenceSignals),
+    seeds: pickSeeds(informative, features),
+    signalCount: informative.length,
+    confidence: Math.min(1, informative.length / REC.fullConfidenceSignals),
   }
 }
 
-/** The ids with the highest positive affinity. `minCount` skips one-off features when possible. */
+/**
+ * The ids with the highest positive affinity. Keyword/person queries require the feature to recur:
+ * a single incidental tag in one favourite must not turn into a whole discovery source.
+ */
 export function topFeatures(
   affinity: Affinity,
   counts: Map<number, number> | null,
   limit: number,
   minCount = 1,
 ): number[] {
-  const ranked = [...affinity.entries()]
-    .filter(([, value]) => value > 0.05)
+  return [...affinity.entries()]
+    .filter(([id, value]) => value > 0.05 && (!counts || (counts.get(id) ?? 0) >= minCount))
     .sort(([, a], [, b]) => b - a)
-
-  const solid = counts ? ranked.filter(([id]) => (counts.get(id) ?? 0) >= minCount) : ranked
-  return (solid.length >= limit ? solid : ranked).slice(0, limit).map(([id]) => id)
+    .slice(0, limit)
+    .map(([id]) => id)
 }
 
 /**

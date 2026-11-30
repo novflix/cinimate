@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useLanguage } from '@/i18n/useLanguage'
 import { useLibrary } from '@/hooks/useLibrary'
 import type { Library } from '@/lib/library'
+import { resetImpressions } from '@/recommendations/impressions'
 import { REC } from '@/recommendations/config'
 import { createFeedEngine, type FeedEngine } from '@/recommendations'
 
@@ -60,7 +61,7 @@ function createSession(uid: string, language: string): Session {
         set({
           items: [...session.state.items, ...fresh],
           status: 'idle',
-          done: !session.engine.hasMore() || page.length === 0,
+          done: !session.engine.hasMore(),
           cold: session.engine.isCold(),
         })
       } catch (error) {
@@ -128,6 +129,7 @@ export function useRecommendationFeed(enabled = true) {
 
   /** A brand-new feed: the ranking is recomputed from scratch and the old cards are dropped. */
   const refresh = useCallback(() => {
+    resetImpressions(uid)
     current = createSession(uid, language)
     setSession(current)
   }, [uid, language])

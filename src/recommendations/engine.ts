@@ -1,5 +1,5 @@
 import type { PopularMediaItem } from '@/api/tmdb'
-import type { Library } from '@/lib/library'
+import { emptyLibrary, type Library } from '@/lib/library'
 import {
   buildColdPlan,
   buildPlan,
@@ -37,21 +37,28 @@ function isExcluded(key: string, library: Library): boolean {
   )
 }
 
+function mergeUnique(target: number[], incoming: number[]) {
+  for (const value of incoming) {
+    if (!target.includes(value)) target.push(value)
+  }
+}
+
 /**
  * The recommendation feed for one user, from the saved library to a ranked, endless list:
  *
  *   1. `sync`   – learn the taste profile (cached titles + a few TMDB requests) and plan queries
  *   2. `refill` – walk the queries page by page, collecting candidates into a pool
- *   3. `select` – score the pool, then pick page by page with diversity (MMR) and exploration
+ *   3. `select` – score the pool, load deep features for the best candidates, then apply MMR
  *
- * Titles already watched, saved, rated or hidden are never picked, and the profile is rebuilt
- * whenever the library changes, so a "Not interested" shapes the very next page.
+ * Titles already watched, saved, rated or hidden are never picked. A library change rebuilds the
+ * profile and refetches the plan from page one, so "Not interested" shapes the very next page.
  */
 export function createFeedEngine(uid: string): FeedEngine {
   let signature = ''
   let profile: TasteProfile | null = null
   let cold = true
   let plan: Query[] = []
+  let currentLibrary: Library = emptyLibrary
 
   const nextPage = new Map<string, number>()
   const finished = new Set<string>()
@@ -87,20 +94,21 @@ export function createFeedEngine(uid: string): FeedEngine {
 
     profile = buildProfile(learnFrom, features)
     cold = liked.length < REC.minSignals
-
-    const nextPlan = cold ? buildColdPlan() : buildPlan(profile)
-    const sameQueries =
-      nextPlan.length === plan.length && nextPlan.every((query, i) => query.id === plan[i].id)
-
-    plan = nextPlan
+    plan = cold ? buildColdPlan(profile) : buildPlan(profile)
     signature = next
 
-    // New queries mean new places to look: the feed may have more to give again.
-    if (!sameQueries) {
-      exhausted = false
-      dry = 0
-      lastFetched.clear()
-    }
+    // The same candidates can no longer be trusted with the old query attribution. Start the
+    // sources over, but keep `emitted` so a title already shown is not repeated after a dismissal.
+    known.clear()
+    pool.clear()
+    recent.length = 0
+    nextPage.clear()
+    finished.clear()
+    failures.clear()
+    lastFetched.clear()
+    refillCount = 0
+    dry = 0
+    exhausted = false
   }
 
   function merge(candidate: Candidate): number {
@@ -110,6 +118,9 @@ export function createFeedEngine(uid: string): FeedEngine {
     if (existing) {
       existing.seedSupport += candidate.seedSupport
       existing.evidence = Math.min(1, existing.evidence + candidate.evidence)
+      mergeUnique(existing.matchedKeywords, candidate.matchedKeywords)
+      mergeUnique(existing.matchedPeople, candidate.matchedPeople)
+      mergeUnique(existing.matchedCast, candidate.matchedCast)
       candidate.roles.forEach((role) => existing.roles.add(role))
       return 0
     }
@@ -190,21 +201,10 @@ export function createFeedEngine(uid: string): FeedEngine {
     return pool.size
   }
 
-  function pickExplore(shortlist: Scored[]): number {
-    if (!profile) return -1
-    let best = -1
-
-    shortlist.forEach(({ candidate, score }, index) => {
-      const outside = [...candidate.roles].every((role) => role === 'explore')
-      if (!outside || contentScore(candidate, profile!) < -0.15) return
-      if (best < 0 || score > shortlist[best].score) best = index
-    })
-
-    return best
-  }
-
   function pickDiverse(shortlist: Scored[], context: Candidate[]): number {
-    const top = shortlist[0].score || 1
+    // A negative top score used to invert the relevance term and promote junk. Keep the
+    // denominator strictly positive and compare candidates on a 0–1 relevance scale.
+    const top = Math.max(shortlist[0]?.score ?? 0, 0.05)
     let best = 0
     let bestValue = -Infinity
 
@@ -213,7 +213,7 @@ export function createFeedEngine(uid: string): FeedEngine {
         (max, other) => Math.max(max, similarity(candidate, other)),
         0,
       )
-      const value = REC.mmrLambda * (score / top) - (1 - REC.mmrLambda) * closest
+      const value = REC.mmrLambda * (Math.max(score, 0) / top) - (1 - REC.mmrLambda) * closest
 
       if (value > bestValue) {
         bestValue = value
@@ -224,28 +224,55 @@ export function createFeedEngine(uid: string): FeedEngine {
     return best
   }
 
-  function select(count: number): PopularMediaItem[] {
+  async function select(count: number): Promise<PopularMediaItem[]> {
     if (!profile) return []
 
     const impressions = impressionsOf(uid)
-    const shortlist: Scored[] = [...pool.values()]
-      .map((candidate) => ({
-        candidate,
-        score: scoreCandidate(candidate, profile!, impressions.get(candidate.key) ?? 0),
-      }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, SHORTLIST_SIZE)
+    const scored: Scored[] = [...pool.values()].map((candidate) => ({
+      candidate,
+      score: scoreCandidate(candidate, profile!, impressions.get(candidate.key) ?? 0),
+    }))
+    scored.sort((a, b) => b.score - a.score)
+
+    const shortlist = scored.slice(0, SHORTLIST_SIZE)
+    if (shortlist.length === 0) return []
+
+    // Cheap list data is enough to find the leaders; deeper keyword/credit detail is fetched only
+    // for those leaders, then used to re-rank them on real overlap with the user's taste.
+    const detailed = shortlist.slice(0, REC.candidateFeatureLimit)
+    const details = await loadFeatures(
+      detailed.map(({ candidate }) => ({ kind: candidate.kind, id: candidate.item.id })),
+    )
+
+    for (const entry of detailed) {
+      const features = details.get(entry.candidate.key)
+      if (!features) continue
+      entry.candidate.features = features
+      entry.score = scoreCandidate(
+        entry.candidate,
+        profile!,
+        impressions.get(entry.candidate.key) ?? 0,
+      )
+    }
+    shortlist.sort((a, b) => b.score - a.score)
+
+    // With a trustworthy profile, fill the page from the strong band first. Weak/trending titles
+    // are still in the pool as a fallback, but they no longer mix into a good page by default.
+    let ranked = shortlist
+    if (!cold && profile.confidence >= 0.6 && shortlist[0].score > 0) {
+      const viable = shortlist.filter(
+        (entry) =>
+          entry.score >= shortlist[0].score * REC.scoreBandRatio &&
+          contentScore(entry.candidate, profile!) > 0,
+      )
+      if (viable.length > 0) ranked = viable
+    }
 
     const chosen: Candidate[] = []
 
-    while (chosen.length < count && shortlist.length > 0) {
-      const slot = emitted.size
-      let index = -1
-
-      if (slot % REC.exploreEvery === REC.exploreEvery - 1) index = pickExplore(shortlist)
-      if (index < 0) index = pickDiverse(shortlist, [...recent.slice(-RECENT_CONTEXT), ...chosen])
-
-      const [{ candidate }] = shortlist.splice(index, 1)
+    while (chosen.length < count && ranked.length > 0) {
+      const index = pickDiverse(ranked, [...recent.slice(-RECENT_CONTEXT), ...chosen])
+      const [{ candidate }] = ranked.splice(index, 1)
       chosen.push(candidate)
       pool.delete(candidate.key)
       emitted.add(candidate.key)
@@ -257,6 +284,7 @@ export function createFeedEngine(uid: string): FeedEngine {
 
   return {
     async next(count, library) {
+      currentLibrary = library
       await sync(library)
 
       const wanted = count * REC.poolPerRequested
@@ -269,7 +297,8 @@ export function createFeedEngine(uid: string): FeedEngine {
       return select(count)
     },
 
-    hasMore: () => !exhausted || pool.size > 0,
+    hasMore: () =>
+      !exhausted || [...pool.keys()].some((key) => !isExcluded(key, currentLibrary)),
     isCold: () => cold,
   }
 }

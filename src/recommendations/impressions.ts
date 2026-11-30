@@ -68,3 +68,20 @@ export function recordImpression(uid: string, key: string) {
   store.set(key, count + 1)
   scheduleSave(uid)
 }
+
+/** A manual refresh starts a genuinely new feed: old "seen but ignored" penalties no longer apply. */
+export function resetImpressions(uid: string) {
+  const timer = timers.get(uid)
+  if (timer !== undefined) {
+    window.clearTimeout(timer)
+    timers.delete(uid)
+  }
+
+  stores.delete(uid)
+
+  try {
+    window.localStorage.removeItem(KEY_PREFIX + uid)
+  } catch {
+    // Nothing to clear when storage is unavailable.
+  }
+}

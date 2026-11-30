@@ -8,9 +8,12 @@ export type Signal = {
   weight: number
 }
 
-/** A 10 is +1, a 1 is -1; 6 is barely positive and 5 barely negative. */
+/**
+ * A 10 is +1, a 5 is neutral. Compared with the old 5.5 midpoint, a 7 or 8 now counts as a real
+ * preference instead of a coin flip; that is what the feed should be built around.
+ */
 export function ratingWeight(rating: number): number {
-  return (rating - 5.5) / 4.5
+  return (rating - 5) / 5
 }
 
 function decay(savedAt: number, now: number): number {
@@ -60,17 +63,22 @@ export function collectSignals(library: Library, now = nowInSeconds()): Signal[]
   return signals
 }
 
-/** Changes whenever something that can alter the taste changes (cheap to compare). */
+/**
+ * Exact, order-independent fingerprint of everything that can change the taste. Counts and sums
+ * are not enough: swapping a 9 and a 4 between two titles has the same sum but opposite taste.
+ */
 export function librarySignature(library: Library): string {
-  const newest = (saved: Record<string, number>) =>
-    Object.keys(saved).length + ':' + Math.max(0, ...Object.values(saved))
+  const fingerprint = (saved: Record<string, number>) =>
+    Object.keys(saved)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      .map((key) => `${key}:${saved[key]}`)
+      .join(',')
 
   return [
-    newest(library.watchlist),
-    newest(library.watched),
-    newest(library.dismissed),
-    Object.keys(library.ratings).length,
-    Object.values(library.ratings).reduce((sum, rating) => sum + rating, 0),
+    fingerprint(library.watchlist),
+    fingerprint(library.watched),
+    fingerprint(library.dismissed),
+    fingerprint(library.ratings),
   ].join('|')
 }
 
