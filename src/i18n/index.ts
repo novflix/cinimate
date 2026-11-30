@@ -6,8 +6,9 @@ import es from './locales/es'
 import fr from './locales/fr'
 import ptBR from './locales/pt-BR'
 import ptPT from './locales/pt-PT'
+import ru from './locales/ru'
 
-export type LanguageCode = 'en-US' | 'es-ES' | 'de-DE' | 'fr-FR' | 'pt-BR' | 'pt-PT'
+export type LanguageCode = 'en-US' | 'es-ES' | 'de-DE' | 'fr-FR' | 'pt-BR' | 'pt-PT' | 'ru-RU'
 
 export type LanguageOption = {
   /** Stored value. */
@@ -44,6 +45,7 @@ export const languages: readonly LanguageOption[] = [
     label: 'Português (Portugal)',
     flag: 'pt',
   },
+  { code: 'ru-RU', ui: 'ru', intl: 'ru-RU', tmdb: 'ru-RU', label: 'Русский', flag: 'ru' },
 ] as const
 
 const STORAGE_KEY = 'cinimate:language'
@@ -114,6 +116,7 @@ void i18n.init({
     fr: { translation: fr },
     'pt-BR': { translation: ptBR },
     'pt-PT': { translation: ptPT },
+    ru: { translation: ru },
   },
   lng: optionFor(currentCode).ui,
   fallbackLng: 'en',
