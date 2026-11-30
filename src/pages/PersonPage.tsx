@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { UserRoundedIcon } from '@solar-icons/react/bold/user-rounded'
 import { Link, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { formatMovieCount, formatSeriesCount, type PersonDetails } from '@/api/person'
 import { profileUrl } from '@/api/tmdb'
 import MediaCard from '@/components/MediaCard/MediaCard'
@@ -18,8 +19,11 @@ const SKELETON_COUNT = 9
 const expandedFilmographies = new Map<number, number>()
 
 /** `1950-01-01`, or `1950-01-01 – 2020-02-03` for a person who has died. */
-function formatLifespan(person: PersonDetails): string {
-  if (!person.birthday) return person.deathday ? `Died ${person.deathday}` : ''
+function formatLifespan(
+  person: PersonDetails,
+  t: (key: string, options?: { date?: string }) => string,
+): string {
+  if (!person.birthday) return person.deathday ? t('person.died', { date: person.deathday }) : ''
   return person.deathday ? `${person.birthday} – ${person.deathday}` : person.birthday
 }
 
@@ -46,6 +50,7 @@ function PersonPhoto({ person }: { person: PersonDetails }) {
 
 /** The biography is cut to a few lines, and "Read more" appears only when something is cut. */
 function Biography({ text }: { text: string }) {
+  const { t } = useTranslation()
   const textRef = useRef<HTMLParagraphElement>(null)
   const [expanded, setExpanded] = useState(false)
   const [isCut, setIsCut] = useState(false)
@@ -78,7 +83,7 @@ function Biography({ text }: { text: string }) {
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? 'Show less' : 'Read more'}
+          {expanded ? t('person.showLess') : t('person.readMore')}
         </button>
       )}
     </div>
@@ -116,6 +121,7 @@ function PersonSkeleton() {
 }
 
 function PersonView({ id }: { id: number }) {
+  const { t } = useTranslation()
   const { person, error, isLoading, reload } = usePersonDetails(id)
   const [visibleCount, setVisibleCount] = useState(
     () => expandedFilmographies.get(id) ?? PAGE_SIZE,
@@ -135,13 +141,13 @@ function PersonView({ id }: { id: number }) {
     return (
       <div className="person-page">
         <div className="person-page__status" role="status">
-          <p>This person is unavailable right now.</p>
+          <p>{t('errors.personUnavailable')}</p>
           <div className="person-page__status-actions">
             <button type="button" className="person-page__retry" onClick={reload}>
-              Try again
+              {t('common.retry')}
             </button>
             <Link className="person-page__home" to={homePath}>
-              Back to home
+              {t('common.backHome')}
             </Link>
           </div>
         </div>
@@ -149,7 +155,7 @@ function PersonView({ id }: { id: number }) {
     )
   }
 
-  const lifespan = formatLifespan(person)
+  const lifespan = formatLifespan(person, t as unknown as (key: string, options?: { date?: string }) => string)
   const { filmography } = person
   const visible = filmography.slice(0, visibleCount)
   const remaining = filmography.length - visible.length
@@ -185,11 +191,11 @@ function PersonView({ id }: { id: number }) {
         {filmography.length > 0 && (
           <section className="person-filmography" aria-labelledby="person-filmography-title">
             <h2 className="person-filmography__title" id="person-filmography-title">
-              Filmography
+              {t('person.filmography')}
               <span className="person-filmography__count">{filmography.length}</span>
             </h2>
 
-            <ul className="person-grid" aria-label="Filmography">
+            <ul className="person-grid" aria-label={t('person.filmography')}>
               {visible.map((item) => (
                 <li className="person-grid__item" key={`${item.kind}-${item.id}`}>
                   <MediaCard item={item} />
@@ -204,7 +210,7 @@ function PersonView({ id }: { id: number }) {
                   className="person-filmography__more-button"
                   onClick={showMore}
                 >
-                  Show more
+                  {t('person.showMore')}
                   <span className="person-filmography__more-count">{remaining}</span>
                 </button>
               </div>
@@ -217,6 +223,7 @@ function PersonView({ id }: { id: number }) {
 }
 
 function PersonPage() {
+  const { t } = useTranslation()
   const { id } = useParams()
   const numericId = Number(id)
 
@@ -224,9 +231,9 @@ function PersonPage() {
     return (
       <div className="person-page">
         <div className="person-page__status" role="status">
-          <p>This person does not exist.</p>
+          <p>{t('errors.personMissing')}</p>
           <Link className="person-page__home" to={homePath}>
-            Back to home
+            {t('common.backHome')}
           </Link>
         </div>
       </div>

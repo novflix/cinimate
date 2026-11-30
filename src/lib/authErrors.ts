@@ -1,23 +1,25 @@
+import i18n from '@/i18n'
+
 const messages: Record<string, string> = {
-  'auth/invalid-credential': 'Wrong email or password.',
-  'auth/invalid-login-credentials': 'Wrong email or password.',
-  'auth/user-not-found': 'Wrong email or password.',
-  'auth/wrong-password': 'Wrong email or password.',
-  'auth/invalid-email': 'Enter a valid email address.',
-  'auth/email-already-in-use': 'An account with this email already exists.',
-  'auth/weak-password': 'Password is too weak. Use at least 8 characters.',
-  'auth/too-many-requests': 'Too many attempts. Please try again later.',
-  'auth/user-disabled': 'This account has been disabled.',
-  'auth/network-request-failed': 'Network error. Check your connection and try again.',
-  'auth/operation-not-allowed': 'Email/password sign-in is not enabled for this project.',
+  'auth/invalid-credential': 'errors.invalidCredential',
+  'auth/invalid-login-credentials': 'errors.invalidCredential',
+  'auth/user-not-found': 'errors.invalidCredential',
+  'auth/wrong-password': 'errors.invalidCredential',
+  'auth/invalid-email': 'errors.invalidEmail',
+  'auth/email-already-in-use': 'errors.emailInUse',
+  'auth/weak-password': 'errors.weakPassword',
+  'auth/too-many-requests': 'errors.tooManyRequests',
+  'auth/user-disabled': 'errors.userDisabled',
+  'auth/network-request-failed': 'errors.network',
+  'auth/operation-not-allowed': 'errors.operationNotAllowed',
 }
 
-/** Turns a Firebase auth error into a short, user-facing message. */
+/** Turns a Firebase auth error into a short, localized, user-facing message. */
 export function getAuthErrorMessage(error: unknown): string {
   const code =
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code: unknown }).code)
       : ''
 
-  return messages[code] ?? 'Something went wrong. Please try again.'
+  return i18n.t(messages[code] ?? 'errors.generic')
 }

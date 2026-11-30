@@ -81,6 +81,35 @@
   text-align: right;
 }
 
+.settings-list__hint {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-select {
+  min-width: 140px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 5%);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.settings-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-select option {
+  background-color: var(--surface);
+  color: var(--fg);
+}
+
 .settings-card__logout {
   display: inline-flex;
   align-items: center;

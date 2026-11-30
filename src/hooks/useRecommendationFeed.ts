@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { PopularMediaItem } from '@/api/tmdb'
 import { useAuth } from '@/hooks/useAuth'
+import { useLanguage } from '@/i18n/useLanguage'
 import { useLibrary } from '@/hooks/useLibrary'
 import type { Library } from '@/lib/library'
 import { REC } from '@/recommendations/config'
@@ -20,6 +21,7 @@ export type FeedState = {
 
 type Session = {
   uid: string
+  language: string
   createdAt: number
   engine: FeedEngine
   state: FeedState
@@ -36,9 +38,10 @@ const initialState: FeedState = { items: [], status: 'idle', done: false, cold: 
  */
 let current: Session | null = null
 
-function createSession(uid: string): Session {
+function createSession(uid: string, language: string): Session {
   const session: Session = {
     uid,
+    language,
     createdAt: Date.now(),
     engine: createFeedEngine(uid),
     state: initialState,
@@ -77,10 +80,12 @@ function createSession(uid: string): Session {
   return session
 }
 
-function acquire(uid: string): Session {
+function acquire(uid: string, language: string): Session {
   const expired = current && Date.now() - current.createdAt > REC.sessionMinutes * 60_000
 
-  if (!current || current.uid !== uid || expired) current = createSession(uid)
+  if (!current || current.uid !== uid || current.language !== language || expired) {
+    current = createSession(uid, language)
+  }
   return current
 }
 
@@ -88,12 +93,16 @@ function acquire(uid: string): Session {
 export function useRecommendationFeed(enabled = true) {
   const { user } = useAuth()
   const { library, ready } = useLibrary()
+  const { code: language } = useLanguage()
   const uid = user?.uid ?? ''
 
-  const [session, setSession] = useState(() => acquire(uid))
+  const [session, setSession] = useState(() => acquire(uid, language))
 
-  // Another account signed in: switch to its own feed during render so no frame shows the old one.
-  if (session.uid !== uid) setSession(acquire(uid))
+  // Another account or language: switch to the right feed during render so no frame shows stale
+  // cards from a different account or in a language the user no longer uses.
+  if (session.uid !== uid || session.language !== language) {
+    setSession(acquire(uid, language))
+  }
   const state = useSyncExternalStore(
     (listener) => {
       session.listeners.add(listener)
@@ -119,9 +128,9 @@ export function useRecommendationFeed(enabled = true) {
 
   /** A brand-new feed: the ranking is recomputed from scratch and the old cards are dropped. */
   const refresh = useCallback(() => {
-    current = createSession(uid)
+    current = createSession(uid, language)
     setSession(current)
-  }, [uid])
+  }, [uid, language])
 
   return { ...state, uid, loadMore, refresh }
 }

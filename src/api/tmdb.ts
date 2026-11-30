@@ -10,6 +10,7 @@ import {
   type MediaFilter,
 } from '@/api/filters'
 import { createResource } from '@/api/resource'
+import { getLocale, getTmdbLanguage, i18n } from '@/i18n'
 
 const API_ROOT = 'https://api.themoviedb.org/3'
 const IMAGE_ROOT = 'https://image.tmdb.org/t/p'
@@ -62,16 +63,35 @@ type TmdbList<T> = {
 
 const token = import.meta.env.VITE_TMDB_TOKEN?.trim()
 
-export async function getJson<T>(path: string): Promise<T> {
+type GetJsonOptions = {
+  /** Explicit language for fallback requests; `null` keeps the path untouched. */
+  language?: string | null
+}
+
+/**
+ * TMDB returns localized titles, descriptions, names and genres according to `language`.
+ * Every request goes through here, so changing the app language affects the whole catalogue.
+ */
+function withLanguage(path: string, language: string | null): string {
+  if (language === null) return path
+
+  const [pathname, query = ''] = path.split('?')
+  const params = new URLSearchParams(query)
+  params.set('language', language)
+  return `${pathname}?${params.toString()}`
+}
+
+export async function getJson<T>(path: string, options: GetJsonOptions = {}): Promise<T> {
   if (!token) {
     throw new Error('TMDB read token is missing. Add VITE_TMDB_TOKEN to .env.local.')
   }
 
+  const url = withLanguage(path, options.language === undefined ? getTmdbLanguage() : options.language)
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
   try {
-    const response = await fetch(`${API_ROOT}${path}`, {
+    const response = await fetch(`${API_ROOT}${url}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         accept: 'application/json',
@@ -114,9 +134,7 @@ function toSlide(item: TmdbTrendingItem, kind: MediaKind): HeroSlide | null {
 }
 
 async function loadHeroSlides(): Promise<HeroSlide[]> {
-  const trending = await getJson<TmdbList<TmdbTrendingItem>>(
-    '/trending/all/week?language=en-US',
-  )
+  const trending = await getJson<TmdbList<TmdbTrendingItem>>('/trending/all/week')
 
   return applyFilters(trending.results, [
     ...baselineFilters,
@@ -154,7 +172,10 @@ export function profileUrl(path: string, size: 'w185' | 'h632' = 'w185'): string
 }
 
 export function formatRating(rating: number): string {
-  return rating.toFixed(1).replace('.', ',')
+  return new Intl.NumberFormat(getLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(rating)
 }
 
 export function formatVotes(votes: number): string {
@@ -250,9 +271,7 @@ async function loadPopularList(
 
   const responses = await Promise.all(
     Array.from({ length: pages }, (_, index) =>
-      getJson<TmdbList<TmdbTrendingItem>>(
-        `${url}${separator}language=en-US&page=${index + 1}`,
-      ),
+      getJson<TmdbList<TmdbTrendingItem>>(`${url}${separator}page=${index + 1}`),
     ),
   )
 
@@ -324,9 +343,7 @@ const TRENDING_LIMIT = 40
 async function loadTrendingToday(): Promise<PopularMediaItem[]> {
   const responses = await Promise.all(
     Array.from({ length: TRENDING_PAGES }, (_, index) =>
-      getJson<TmdbList<TmdbTrendingItem>>(
-        `/trending/all/day?language=en-US&page=${index + 1}`,
-      ),
+      getJson<TmdbList<TmdbTrendingItem>>(`/trending/all/day?page=${index + 1}`),
     ),
   )
 
@@ -565,7 +582,7 @@ export function parseIsoDate(value: string): Date {
 
 /** `2026-12-18` → `Dec 18`. The countdown next to it makes the year unambiguous. */
 export function formatReleaseDate(date: string): string {
-  return parseIsoDate(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return parseIsoDate(date).toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' })
 }
 
 /** Whole calendar days from today until the date (0 = today, negative = already out). */
@@ -579,6 +596,6 @@ export function daysUntil(date: string): number {
 export function formatDaysUntil(date: string): string {
   const days = daysUntil(date)
 
-  if (days <= 0) return 'Today'
-  return days === 1 ? '1 day' : `${days} days`
+  if (days <= 0) return i18n.t('common.today')
+  return i18n.t('common.day', { count: days })
 }

@@ -5,6 +5,7 @@ import { EyeIcon } from '@solar-icons/react/bold/eye'
 import { StarIcon } from '@solar-icons/react/bold/star'
 import { StarsIcon } from '@solar-icons/react/bold/stars'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { backdropUrl, formatRating, posterUrl, type PopularMediaItem } from '@/api/tmdb'
 import SmartImage from '@/components/SmartImage/SmartImage'
 import { useLibrary } from '@/hooks/useLibrary'
@@ -19,11 +20,12 @@ type ForYouSpotlightProps = {
 
 /** The best match of the feed, shown large so the page has a clear first thing to look at. */
 function ForYouSpotlight({ item, onDismiss, onSeen }: ForYouSpotlightProps) {
+  const { t } = useTranslation()
   const { isWatched, isWatchlisted, toggleWatched, toggleWatchlist } = useLibrary()
   const ref = useRef<HTMLElement>(null)
   const watched = isWatched(item)
   const watchlisted = isWatchlisted(item)
-  const kindLabel = item.kind === 'movie' ? 'Movie' : 'Series'
+  const kindLabel = item.kind === 'movie' ? t('common.movie') : t('common.series')
 
   useEffect(() => {
     const node = ref.current
@@ -42,7 +44,7 @@ function ForYouSpotlight({ item, onDismiss, onSeen }: ForYouSpotlightProps) {
   }, [item, onSeen])
 
   return (
-    <article className="spotlight" ref={ref} aria-label="Top pick for you">
+    <article className="spotlight" ref={ref} aria-label={t('forYou.topPick')}>
       <div className="spotlight__art" aria-hidden="true">
         {item.backdrop ? (
           <SmartImage
@@ -66,7 +68,7 @@ function ForYouSpotlight({ item, onDismiss, onSeen }: ForYouSpotlightProps) {
       <div className="spotlight__body">
         <span className="spotlight__label">
           <StarsIcon size={14} aria-hidden="true" />
-          Top pick for you
+          {t('forYou.topPick')}
         </span>
 
         <h2 className="spotlight__title">
@@ -92,23 +94,23 @@ function ForYouSpotlight({ item, onDismiss, onSeen }: ForYouSpotlightProps) {
             onClick={() => toggleWatchlist(item)}
           >
             <BookmarkIcon size={18} aria-hidden="true" />
-            {watchlisted ? 'In watchlist' : 'Add to watchlist'}
+            {watchlisted ? t('actions.inWatchlist') : t('actions.addToWatchlist')}
           </button>
           <button
             type="button"
             className={`spotlight__button${watched ? ' is-on' : ''}`}
             aria-pressed={watched}
-            aria-label={watched ? 'Mark as unwatched' : 'Mark as watched'}
+            aria-label={watched ? t('actions.markUnwatched') : t('actions.markWatched')}
             onClick={() => toggleWatched(item)}
           >
             <EyeIcon size={18} aria-hidden="true" />
-            <span className="spotlight__button-text">{watched ? 'Watched' : 'Mark watched'}</span>
+            <span className="spotlight__button-text">{watched ? t('actions.watched') : t('actions.markWatchedShort')}</span>
           </button>
           <button
             type="button"
             className="spotlight__icon"
-            aria-label={`Not interested in ${item.title}`}
-            title="Not interested"
+            aria-label={t('actions.notInterestedIn', { title: item.title })}
+            title={t('actions.notInterested')}
             onClick={() => onDismiss(item)}
           >
             <EyeClosedIcon size={18} aria-hidden="true" />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type FormEvent } from 'react'
 import { CloseCircleIcon } from '@solar-icons/react/bold/close-circle'
 import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
+import { useTranslation } from 'react-i18next'
 import type { LiquidGlassController, LiquidGlassOptions } from '@/vendor/liquid-glass'
 import './SearchBox.css'
 
@@ -28,6 +29,7 @@ type SearchBoxProps = {
 }
 
 function SearchBox({ value, onChange }: SearchBoxProps) {
+  const { t } = useTranslation()
   const boxRef = useRef<HTMLFormElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -72,8 +74,8 @@ function SearchBox({ value, onChange }: SearchBoxProps) {
         name="q"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Search movies, series..."
-        aria-label="Search movies and series"
+        placeholder={t('search.placeholder')}
+        aria-label={t('search.ariaLabel')}
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
@@ -83,7 +85,7 @@ function SearchBox({ value, onChange }: SearchBoxProps) {
         <button
           type="button"
           className="search-box__clear"
-          aria-label="Clear search"
+          aria-label={t('search.clear')}
           onClick={handleClear}
         >
           <CloseCircleIcon size={20} aria-hidden="true" />

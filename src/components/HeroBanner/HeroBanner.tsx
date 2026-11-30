@@ -10,6 +10,7 @@ import { BookmarkIcon } from '@solar-icons/react/bold/bookmark'
 import { EyeIcon } from '@solar-icons/react/bold/eye'
 import { StarIcon } from '@solar-icons/react/bold/star'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { canPrefetchInBackground, preloadImage, prefetchTitle } from '@/api/preload'
 import { backdropUrl, formatRating, formatVotes } from '@/api/tmdb'
 import CarouselArrow from '@/components/CarouselArrow/CarouselArrow'
@@ -25,6 +26,7 @@ const SWIPE_THRESHOLD = 40
 const SWIPE_CLICK_GUARD = 500
 
 function HeroBanner() {
+  const { t } = useTranslation()
   const { slides, error, isLoading, reload } = useHeroSlides()
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const isMobile = useMediaQuery('(max-width: 768px)')
@@ -73,9 +75,9 @@ function HeroBanner() {
   if (error || !slides || slides.length === 0) {
     return (
       <div className="hero hero--error" role="status">
-        <p>Featured titles are unavailable right now.</p>
+        <p>{t('errors.featuredUnavailable')}</p>
         <button type="button" className="hero__retry" onClick={reload}>
-          Try again
+          {t('common.retry')}
         </button>
       </div>
     )
@@ -117,8 +119,8 @@ function HeroBanner() {
   return (
     <section
       className="hero"
-      aria-roledescription="carousel"
-      aria-label="Popular right now"
+      aria-roledescription={t('common.carousel', { defaultValue: 'carousel' })}
+      aria-label={t('home.popularNow')}
       onPointerEnter={() => setIsPaused(true)}
       onPointerLeave={() => setIsPaused(false)}
       onPointerDown={handlePointerDown}
@@ -163,7 +165,7 @@ function HeroBanner() {
 
       <div className="hero__info" key={slideKey}>
         <div className="hero__meta">
-          <span className="hero__badge">{slide.kind === 'movie' ? 'Movie' : 'Series'}</span>
+          <span className="hero__badge">{slide.kind === 'movie' ? t('common.movie') : t('common.series')}</span>
           <span className="hero__year">{slide.year}</span>
         </div>
 
@@ -189,7 +191,7 @@ function HeroBanner() {
             <span className="hero__rating-max">/10</span>
           </span>
           <span className="hero__divider" aria-hidden="true" />
-          <span className="hero__reviews">{formatVotes(slide.votes)} reviews</span>
+          <span className="hero__reviews">{formatVotes(slide.votes)} {t('common.votes')}</span>
         </div>
 
         <p className="hero__overview">{slide.overview}</p>
@@ -197,11 +199,11 @@ function HeroBanner() {
         <div className="hero__actions">
           <button type="button" className="hero__button hero__button--primary">
             <EyeIcon size={18} aria-hidden="true" />
-            Watched
+            {t('actions.watched')}
           </button>
           <button type="button" className="hero__button hero__button--secondary">
             <BookmarkIcon size={18} aria-hidden="true" />
-            Watchlist
+            {t('title.watchlist')}
           </button>
         </div>
       </div>
@@ -211,25 +213,25 @@ function HeroBanner() {
           <CarouselArrow
             className="hero__arrow hero__arrow--prev"
             direction="back"
-            label="Show previous slide"
+            label={t('home.previousSlide')}
             onClick={() => goTo((index - 1 + slides.length) % slides.length)}
           />
           <CarouselArrow
             className="hero__arrow hero__arrow--next"
             direction="forward"
-            label="Show next slide"
+            label={t('home.nextSlide')}
             onClick={() => goTo((index + 1) % slides.length)}
           />
         </>
       )}
 
-      <div className="hero__dots" role="group" aria-label="Choose a slide">
+      <div className="hero__dots" role="group" aria-label={t('home.chooseSlide')}>
         {slides.map((item, itemIndex) => (
           <button
             key={`${item.kind}-${item.id}`}
             type="button"
             className={`hero__dot${itemIndex === index ? ' hero__dot--active' : ''}`}
-            aria-label={`Show ${item.title}`}
+            aria-label={item.title}
             aria-current={itemIndex === index ? 'true' : undefined}
             onClick={() => goTo(itemIndex)}
           />

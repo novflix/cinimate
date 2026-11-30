@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LetterIcon } from '@solar-icons/react/linear/letter'
 import { LockIcon } from '@solar-icons/react/linear/lock'
+import { useTranslation } from 'react-i18next'
 import AuthField from '@/components/AuthField/AuthField'
 import AuthLayout from '@/components/AuthLayout/AuthLayout'
 import { useAuth } from '@/hooks/useAuth'
@@ -9,6 +10,7 @@ import { getAuthErrorMessage } from '@/lib/authErrors'
 import { isValidEmail } from '@/lib/validation'
 
 function LoginPage() {
+  const { t } = useTranslation()
   const { login, resetPassword } = useAuth()
   const location = useLocation()
 
@@ -24,8 +26,8 @@ function LoginPage() {
     setError(null)
     setNotice(null)
 
-    if (!isValidEmail(email)) return setError('Enter a valid email address.')
-    if (!password) return setError('Enter your password.')
+    if (!isValidEmail(email)) return setError(t('errors.invalidEmail'))
+    if (!password) return setError(t('errors.enterPassword'))
 
     setBusy(true)
     try {
@@ -43,25 +45,25 @@ function LoginPage() {
     setNotice(null)
 
     if (!isValidEmail(email)) {
-      return setError('Enter your email above first, then press “Forgot password?”.')
+      return setError(t('errors.enterEmailFirst'))
     }
 
     try {
       await resetPassword(email.trim())
-      setNotice('If an account exists for this email, a reset link is on its way.')
+      setNotice(t('errors.resetSent'))
     } catch (err) {
       setError(getAuthErrorMessage(err))
     }
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Enter your email and password to continue">
+    <AuthLayout title={t('auth.welcomeBack')} subtitle={t('auth.loginSubtitle')}>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <AuthField
           Icon={LetterIcon}
           type="email"
           name="email"
-          placeholder="Email address"
+          placeholder={t('auth.emailAddress')}
           autoComplete="email"
           inputMode="email"
           value={email}
@@ -72,7 +74,7 @@ function LoginPage() {
           Icon={LockIcon}
           type="password"
           name="password"
-          placeholder="Enter password"
+          placeholder={t('auth.enterPassword')}
           autoComplete="current-password"
           value={password}
           onChange={setPassword}
@@ -87,11 +89,11 @@ function LoginPage() {
               onChange={(event) => setRemember(event.target.checked)}
             />
             <span className="auth-check__box" aria-hidden="true" />
-            Remember me
+            {t('auth.rememberMe')}
           </label>
 
           <button type="button" className="auth-link" onClick={handleReset}>
-            Forgot password?
+            {t('auth.forgotPassword')}
           </button>
         </div>
 
@@ -107,13 +109,13 @@ function LoginPage() {
         )}
 
         <button className="auth-submit" type="submit" disabled={busy}>
-          {busy ? 'Please wait…' : 'Login'}
+          {busy ? t('auth.pleaseWait') : t('auth.login')}
         </button>
 
         <p className="auth-footer">
-          Don’t have an account?
+          {t('auth.noAccount')}
           <Link className="auth-link" to="/register" state={location.state}>
-            Create Account
+            {t('auth.signUp')}
           </Link>
         </p>
       </form>

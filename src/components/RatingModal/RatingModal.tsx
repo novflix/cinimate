@@ -8,6 +8,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import { CloseCircleIcon } from '@solar-icons/react/bold/close-circle'
 import { useLibrary } from '@/hooks/useLibrary'
 import { titleKey, type RatingSubject } from '@/lib/library'
@@ -38,6 +39,7 @@ type RatingDialogProps = {
 }
 
 function RatingDialog({ subject, rating, onSave, onClose }: RatingDialogProps) {
+  const { t } = useTranslation()
   const headingId = useId()
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -158,7 +160,7 @@ function RatingDialog({ subject, rating, onSave, onClose }: RatingDialogProps) {
     }
   }
 
-  const saveLabel = saved ? 'Saved' : startRating === null ? 'Save rating' : 'Update rating'
+  const saveLabel = saved ? t('rating.saved') : startRating === null ? t('rating.save') : t('rating.update')
 
   return createPortal(
     <div
@@ -180,7 +182,7 @@ function RatingDialog({ subject, rating, onSave, onClose }: RatingDialogProps) {
         <header className="rating-dialog__head">
           <div className="rating-dialog__heading">
             <p className="rating-dialog__eyebrow" id={headingId}>
-              {saved ? 'Rating saved' : 'How was it?'}
+              {saved ? t('rating.savedTitle') : t('rating.prompt')}
             </p>
             {subject.title && (
               <h2 className="rating-dialog__title" id={titleId}>
@@ -191,7 +193,7 @@ function RatingDialog({ subject, rating, onSave, onClose }: RatingDialogProps) {
           <button
             type="button"
             className="rating-dialog__close"
-            aria-label="Close"
+            aria-label={t('common.close')}
             onClick={onClose}
           >
             <CloseCircleIcon size={24} aria-hidden="true" />
@@ -224,7 +226,7 @@ function RatingDialog({ subject, rating, onSave, onClose }: RatingDialogProps) {
         </div>
 
         <p className={`rating-dialog__label${value === null ? ' rating-dialog__label--hint' : ''}`}>
-          {value === null ? 'Tap or drag to rate' : ratingLabel(value)}
+          {value === null ? t('rating.hint') : ratingLabel(value)}
         </p>
 
         <div
@@ -232,12 +234,12 @@ function RatingDialog({ subject, rating, onSave, onClose }: RatingDialogProps) {
           className="rating-scale"
           role="slider"
           tabIndex={saved ? -1 : 0}
-          aria-label={`Your rating${subject.title ? ` for ${subject.title}` : ''}`}
+          aria-label={subject.title ? `${t('actions.yourRating')} ${subject.title}` : t('actions.yourRating')}
           aria-valuemin={MIN_RATING}
           aria-valuemax={MAX_RATING}
           aria-valuenow={value ?? undefined}
           aria-valuetext={
-            value === null ? 'Not rated' : `${value} out of ${MAX_RATING}, ${ratingLabel(value)}`
+            value === null ? t('rating.notRated') : `${value} / ${MAX_RATING}, ${ratingLabel(value)}`
           }
           aria-disabled={saved}
           onPointerDown={onPointerDown}
@@ -289,11 +291,11 @@ function RatingDialog({ subject, rating, onSave, onClose }: RatingDialogProps) {
           tabIndex={saved ? -1 : 0}
           onClick={onClose}
         >
-          {startRating === null ? 'Skip' : 'Cancel'}
+          {startRating === null ? t('common.skip', { defaultValue: 'Skip' }) : t('common.close')}
         </button>
 
         <p className="visually-hidden" role="status">
-          {saved ? 'Rating saved' : ''}
+          {saved ? t('rating.savedTitle') : ''}
         </p>
       </div>
     </div>,

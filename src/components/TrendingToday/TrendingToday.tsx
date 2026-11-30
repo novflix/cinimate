@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
 import CardGrid, { CardGridSkeleton } from '@/components/CardGrid/CardGrid'
 import FeedStatus from '@/components/FeedStatus/FeedStatus'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -6,6 +7,7 @@ import { useTrendingToday } from '@/hooks/useTrendingToday'
 import './TrendingToday.css'
 
 function TrendingToday() {
+  const { t } = useTranslation()
   const { media, error, isLoading, reload } = useTrendingToday()
   const titleId = useId()
   // Phones show a compact 3×3 block; the wider layout keeps two rows.
@@ -14,17 +16,17 @@ function TrendingToday() {
   return (
     <section className="trending-today" aria-labelledby={titleId} aria-busy={isLoading}>
       <h2 className="trending-today__title" id={titleId}>
-        Trending Today
+        {t('home.trendingToday')}
       </h2>
 
       {isLoading ? (
         <CardGridSkeleton rows={rows} />
       ) : error || !media ? (
-        <FeedStatus message="Trending titles are unavailable right now." onRetry={reload} />
+        <FeedStatus message={t('errors.featuredUnavailable')} onRetry={reload} />
       ) : media.length === 0 ? (
-        <p className="trending-today__empty">Nothing is trending right now.</p>
+        <p className="trending-today__empty">{t('home.nothingTrending')}</p>
       ) : (
-        <CardGrid label="Trending today" items={media} maxRows={rows} priority />
+        <CardGrid label={t('home.trendingToday')} items={media} maxRows={rows} priority />
       )}
     </section>
   )

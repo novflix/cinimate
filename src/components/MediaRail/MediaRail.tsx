@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import CarouselArrow from '@/components/CarouselArrow/CarouselArrow'
 import MediaCard from '@/components/MediaCard/MediaCard'
 import { MediaCardSkeleton } from '@/components/Skeleton/Skeleton'
@@ -66,6 +67,7 @@ function MediaRail<T = PopularMediaItem>({
   itemClassName,
   priority = false,
 }: MediaRailProps<T>) {
+  const { t } = useTranslation()
   const headingId = useId()
   const isMobile = useMediaQuery('(max-width: 768px)')
   const sectionRef = useRef<HTMLElement>(null)
@@ -160,13 +162,13 @@ function MediaRail<T = PopularMediaItem>({
           <div className="media-rail__controls">
             <CarouselArrow
               direction="back"
-              label={`Scroll ${title} back`}
+              label={t('common.scrollBack', { title })}
               disabled={!canScrollPrev}
               onClick={() => scrollByPage(-1)}
             />
             <CarouselArrow
               direction="forward"
-              label={`Scroll ${title} forward`}
+              label={t('common.scrollForward', { title })}
               disabled={!canScrollNext}
               onClick={() => scrollByPage(1)}
             />

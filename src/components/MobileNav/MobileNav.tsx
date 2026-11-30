@@ -4,6 +4,7 @@ import { HomeIcon } from '@solar-icons/react/bold/home'
 import { SettingsIcon } from '@solar-icons/react/bold/settings'
 import { UserIcon } from '@solar-icons/react/bold/user'
 import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
+import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { homePath } from '@/navigation'
@@ -15,10 +16,10 @@ type CreateSpring = typeof import('@/vendor/components.js').createSpring
 type TravelRect = { left: number; width: number }
 
 const items = [
-  { label: 'Home', href: homePath, Icon: HomeIcon },
-  { label: 'Recommendations', href: '/recommendations', Icon: CompassIcon },
-  { label: 'Profile', href: '/profile', Icon: UserIcon },
-  { label: 'Settings', href: '/settings', Icon: SettingsIcon },
+  { labelKey: 'nav.home', href: homePath, Icon: HomeIcon },
+  { labelKey: 'nav.recommendations', href: '/recommendations', Icon: CompassIcon },
+  { labelKey: 'nav.profile', href: '/profile', Icon: UserIcon },
+  { labelKey: 'nav.settings', href: '/settings', Icon: SettingsIcon },
 ] as const
 
 // The search circle floats over the page with no marked backdrop, so the engine refracts the live
@@ -54,6 +55,7 @@ const searchLensGlass: LiquidGlassOptions = {
 }
 
 function MobileNav() {
+  const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 768px)')
   const { pathname } = useLocation()
 
@@ -240,7 +242,7 @@ function MobileNav() {
 
       <span ref={travelerRef} className="mobile-nav__traveler" aria-hidden="true" />
 
-      <NavLink className="mobile-nav__search" to="/search" aria-label="Search">
+      <NavLink className="mobile-nav__search" to="/search" aria-label={t('nav.search')}>
         <MagnifierIcon size={24} />
       </NavLink>
 
@@ -248,7 +250,7 @@ function MobileNav() {
         ref={navRef}
         className={`mobile-nav__navbar${isSearch ? ' mobile-nav__navbar--idle' : ''}`}
         data-active={activeIndex >= 0 ? activeIndex : undefined}
-        aria-label="Main"
+        aria-label={t('nav.main')}
         refraction="20"
         bezel="0.75"
         curvature="3"
@@ -258,7 +260,7 @@ function MobileNav() {
         specular-width="1.5"
         light-angle="-90"
       >
-        {items.map(({ label, href, Icon }, index) => (
+        {items.map(({ labelKey, href, Icon }, index) => (
           <NavLink
             key={href}
             ref={(element) => {
@@ -266,7 +268,7 @@ function MobileNav() {
             }}
             to={href}
             end={href === homePath}
-            aria-label={label}
+            aria-label={t(labelKey)}
           >
             <Icon size={24} />
           </NavLink>

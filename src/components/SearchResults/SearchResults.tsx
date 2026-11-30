@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next'
 import type { SearchResult } from '@/api/search'
 import type { PopularMediaItem } from '@/api/tmdb'
 import CardGrid, { CardGridSkeleton } from '@/components/CardGrid/CardGrid'
@@ -38,23 +39,24 @@ function SearchResults({
   error,
   onRetry,
 }: SearchResultsProps) {
+  const { t } = useTranslation()
   const busy = status === 'loading' || isRefining
 
   return (
-    <section className="search-results" aria-label={`Search results for ${query}`} aria-busy={busy}>
+    <section className="search-results" aria-label={t('search.resultsFor', { query })} aria-busy={busy}>
       <span className="visually-hidden" role="status">
         {status === 'loading'
-          ? 'Searching…'
+          ? t('search.searching')
           : results.length > 0
-            ? `${results.length} ${results.length === 1 ? 'result' : 'results'} found`
+            ? t('search.found', { count: results.length })
             : ''}
       </span>
 
       {status === 'error' && (
         <div className="search-results__error" role="status">
-          <p>Search is unavailable right now.</p>
+          <p>{t('errors.searchUnavailable')}</p>
           <button type="button" className="search-results__retry" onClick={onRetry}>
-            Try again
+            {t('common.retry')}
           </button>
         </div>
       )}
@@ -63,21 +65,19 @@ function SearchResults({
 
       {status === 'ready' && results.length === 0 && (
         <p className="search-results__empty">
-          No results for <strong>“{query}”</strong>. Check the spelling or try another search.
+          <Trans i18nKey="search.empty" values={{ query }} components={{ strong: <strong /> }} />
         </p>
       )}
 
       {results.length > 0 && (
         <>
           <div className="search-results__summary">
-            <span>
-              {results.length} {results.length === 1 ? 'result' : 'results'}
-            </span>
-            {isRefining && <span className="search-results__refining">Refining…</span>}
+            <span>{t('common.result', { count: results.length })}</span>
+            {isRefining && <span className="search-results__refining">{t('search.refining')}</span>}
           </div>
 
           <CardGrid
-            label={`Search results for ${query}`}
+            label={t('search.resultsFor', { query })}
             items={results.map(toCard)}
             priority
           />
@@ -85,7 +85,7 @@ function SearchResults({
       )}
 
       {status === 'ready' && error !== null && error !== undefined && (
-        <p className="search-results__note">Some sources could not be reached.</p>
+        <p className="search-results__note">{t('errors.sourcesUnreachable')}</p>
       )}
     </section>
   )

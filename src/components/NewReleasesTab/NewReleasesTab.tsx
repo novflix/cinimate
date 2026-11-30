@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import FeedStatus from '@/components/FeedStatus/FeedStatus'
 import MediaRail from '@/components/MediaRail/MediaRail'
 import { MediaRailSkeleton } from '@/components/Skeleton/Skeleton'
@@ -5,16 +6,17 @@ import { useNewReleasesMedia } from '@/hooks/useNewReleasesMedia'
 // Same layout as the Popular tab, so its styles are shared.
 import '@/components/PopularTab/PopularTab.css'
 
-const label = `New ${new Date().getFullYear()}`
-
 function NewReleasesTab() {
+  const { t } = useTranslation()
   const { media, error, isLoading, reload } = useNewReleasesMedia()
+  const year = new Date().getFullYear()
+  const label = t('categories.newReleases', { year })
 
   if (isLoading) {
     return (
       <section className="popular-tab" aria-label={label} aria-busy="true">
         <span className="visually-hidden" role="status">
-          Loading new releases…
+          {t('home.loadingNewReleases')}
         </span>
         <MediaRailSkeleton />
         <MediaRailSkeleton />
@@ -26,7 +28,7 @@ function NewReleasesTab() {
   if (error || !media) {
     return (
       <section className="popular-tab" aria-label={label}>
-        <FeedStatus message="New releases are unavailable right now." onRetry={reload} />
+        <FeedStatus message={t('errors.newReleasesUnavailable')} onRetry={reload} />
       </section>
     )
   }
@@ -34,9 +36,9 @@ function NewReleasesTab() {
   return (
     <section className="popular-tab" aria-label={label}>
       <div className="popular-tab__content">
-        <MediaRail title="Movies" items={media.movies} priority />
-        {media.series.length > 0 && <MediaRail title="Series" items={media.series} />}
-        {media.animation.length > 0 && <MediaRail title="Animation" items={media.animation} />}
+        <MediaRail title={t('common.movies')} items={media.movies} priority />
+        {media.series.length > 0 && <MediaRail title={t('common.series')} items={media.series} />}
+        {media.animation.length > 0 && <MediaRail title={t('common.animation')} items={media.animation} />}
       </div>
     </section>
   )

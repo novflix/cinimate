@@ -7,6 +7,7 @@ import { MenuDotsVerticalIcon } from '@solar-icons/react/bold/menu-dots-vertical
 import { StarIcon } from '@solar-icons/react/bold/star'
 import { AltArrowLeftIcon } from '@solar-icons/react/linear/alt-arrow-left'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { backdropUrl, daysUntil, posterUrl } from '@/api/tmdb'
 import type { TitleDetails } from '@/api/details'
 import SmartImage from '@/components/SmartImage/SmartImage'
@@ -20,6 +21,7 @@ type TitleHeroProps = {
 }
 
 function TitleHero({ details }: TitleHeroProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -106,7 +108,7 @@ function TitleHero({ details }: TitleHeroProps) {
         <button
           type="button"
           className="title-hero__circle"
-          aria-label="Go back"
+          aria-label={t('title.goBack')}
           onClick={goBack}
         >
           <AltArrowLeftIcon size={24} aria-hidden="true" />
@@ -116,7 +118,7 @@ function TitleHero({ details }: TitleHeroProps) {
           <button
             type="button"
             className="title-hero__circle"
-            aria-label="More actions"
+            aria-label={t('title.moreActions')}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
@@ -133,7 +135,7 @@ function TitleHero({ details }: TitleHeroProps) {
                 onClick={copyLink}
               >
                 <LinkRoundIcon size={18} aria-hidden="true" />
-                {copied ? 'Link copied' : 'Copy link'}
+                {copied ? t('title.linkCopied') : t('title.copyLink')}
               </button>
               <a
                 role="menuitem"
@@ -144,7 +146,7 @@ function TitleHero({ details }: TitleHeroProps) {
                 onClick={() => setMenuOpen(false)}
               >
                 <ArrowRightUpIcon size={18} aria-hidden="true" />
-                Open on TMDB
+                {t('title.openOnTmdb')}
               </a>
             </div>
           )}
@@ -163,7 +165,7 @@ function TitleHero({ details }: TitleHeroProps) {
               onClick={() => toggleWatched(details)}
             >
               <EyeIcon size={20} aria-hidden="true" />
-              Watched
+              {t('title.watched')}
             </button>
           )}
           {!isUnreleased && watched && (
@@ -176,7 +178,7 @@ function TitleHero({ details }: TitleHeroProps) {
                   : ({ '--rating-color': ratingColor(rating) } as CSSProperties)
               }
               aria-label={
-                rating === null ? 'Rate this title' : `Your rating: ${rating} out of 10. Change it`
+                rating === null ? t('title.rateThis') : t('title.changeRating', { rating })
               }
               onClick={() => promptRating(details)}
             >
@@ -190,7 +192,7 @@ function TitleHero({ details }: TitleHeroProps) {
             onClick={() => toggleWatchlist(details)}
           >
             <BookmarkIcon size={20} aria-hidden="true" />
-            Watchlist
+            {t('title.watchlist')}
           </button>
         </div>
       </div>

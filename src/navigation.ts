@@ -3,10 +3,11 @@ import type { MediaKind } from '@/api/tmdb'
 /** Every page has its own path; the site root is only a redirect to the home page. */
 export const homePath = '/home'
 
+/** Translation keys instead of labels, so the navbar follows the selected language. */
 export const navItems = [
-  { label: 'Home', href: homePath },
-  { label: 'For You', href: '/recommendations' },
-  { label: 'Search', href: '/search' },
+  { labelKey: 'nav.home', href: homePath },
+  { labelKey: 'nav.forYou', href: '/recommendations' },
+  { labelKey: 'nav.search', href: '/search' },
 ] as const
 
 /** Route of a title's page: `/movie/<id>` or `/series/<id>`. */

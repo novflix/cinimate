@@ -65,7 +65,7 @@ const ARCHIVE_FOOTAGE = /archive footage/i
  */
 async function personCreditsPage(personId: number): Promise<QueryPage> {
   const response = await getJson<{ cast?: TmdbCredit[] }>(
-    `/person/${personId}/combined_credits?language=en-US`,
+    `/person/${personId}/combined_credits`,
   )
 
   const seen = new Set<string>()
@@ -97,7 +97,7 @@ async function personCreditsPage(personId: number): Promise<QueryPage> {
 // the query does not set its own.
 const discover = (kind: MediaKind, params: string, page: number) => {
   const votes = params.includes('vote_count.gte=') ? '' : '&vote_count.gte=150'
-  return `/discover/${tmdbKind(kind)}?language=en-US${votes}&${params}&page=${page}`
+  return `/discover/${tmdbKind(kind)}?${params}${votes}&page=${page}`
 }
 
 /** Personalised plan: what to ask TMDB for, built from the taste profile. */
@@ -114,7 +114,7 @@ export function buildPlan(profile: TasteProfile): Query[] {
       priority: PRIORITY.seed + weight * 10,
       maxPages: REC.recommendationPages,
       fetchPage: (page) =>
-        listPage(`/${tmdbKind(ref.kind)}/${ref.id}/recommendations?language=en-US&page=${page}`),
+        listPage(`/${tmdbKind(ref.kind)}/${ref.id}/recommendations?page=${page}`),
     })
   }
 
@@ -274,7 +274,7 @@ function trending(): Query {
     role: 'explore',
     priority: PRIORITY.trending,
     maxPages: REC.maxPagesPerQuery,
-    fetchPage: (page) => listPage(`/trending/all/week?language=en-US&page=${page}`),
+    fetchPage: (page) => listPage(`/trending/all/week?page=${page}`),
   }
 }
 

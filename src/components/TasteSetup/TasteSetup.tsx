@@ -1,6 +1,7 @@
 import { BookmarkIcon } from '@solar-icons/react/bold/bookmark'
 import { EyeIcon } from '@solar-icons/react/bold/eye'
 import { StarsIcon } from '@solar-icons/react/bold/stars'
+import { Trans, useTranslation } from 'react-i18next'
 import './TasteSetup.css'
 
 type TasteSetupProps = {
@@ -10,16 +11,15 @@ type TasteSetupProps = {
   required: number
 }
 
-/** "3 titles" / "1 title" */
-const titles = (n: number) => `${n} ${n === 1 ? 'title' : 'titles'}`
-
 /**
  * Shown on the For You page instead of the feed until the user has told the app enough about
  * their taste. The progress updates live as titles are marked on the cards below.
  */
 function TasteSetup({ count, required }: TasteSetupProps) {
+  const { t } = useTranslation()
   const done = Math.min(count, required)
   const remaining = Math.max(0, required - count)
+  const target = remaining > 0 ? t('forYou.titles', { count: remaining }) : t('forYou.fewMore')
 
   return (
     <section className="taste-setup" aria-labelledby="taste-setup-title">
@@ -27,22 +27,21 @@ function TasteSetup({ count, required }: TasteSetupProps) {
 
       <div className="taste-setup__badge">
         <StarsIcon size={16} aria-hidden="true" />
-        Personal feed
+        {t('forYou.personalFeed')}
       </div>
 
       <h2 className="taste-setup__title" id="taste-setup-title">
-        Teach Cinimate your taste
+        {t('forYou.teach')}
       </h2>
 
       <p className="taste-setup__text">
-        Add <strong>{remaining > 0 ? titles(remaining) : 'a few more titles'}</strong> to unlock
-        recommendations picked just for you. The more you add and rate, the sharper they get.
+        <Trans i18nKey="forYou.setupText" values={{ target }} components={{ strong: <strong /> }} />
       </p>
 
       <div
         className="taste-setup__progress"
         role="progressbar"
-        aria-label="Titles added for recommendations"
+        aria-label={t('forYou.setupProgress')}
         aria-valuemin={0}
         aria-valuemax={required}
         aria-valuenow={done}
@@ -67,8 +66,7 @@ function TasteSetup({ count, required }: TasteSetupProps) {
             <EyeIcon size={18} aria-hidden="true" />
           </span>
           <span>
-            <strong>Mark what you have watched</strong> and rate it: ratings teach the feed the
-            most.
+            <Trans i18nKey="forYou.watchStep" components={{ strong: <strong /> }} />
           </span>
         </li>
         <li className="taste-setup__step">
@@ -76,7 +74,7 @@ function TasteSetup({ count, required }: TasteSetupProps) {
             <BookmarkIcon size={18} aria-hidden="true" />
           </span>
           <span>
-            <strong>Save what you want to watch</strong> to your watchlist.
+            <Trans i18nKey="forYou.saveStep" components={{ strong: <strong /> }} />
           </span>
         </li>
       </ul>

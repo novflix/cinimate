@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { LetterIcon } from '@solar-icons/react/linear/letter'
 import { LockIcon } from '@solar-icons/react/linear/lock'
 import { UserIcon } from '@solar-icons/react/linear/user'
+import { useTranslation } from 'react-i18next'
 import AuthField from '@/components/AuthField/AuthField'
 import AuthLayout from '@/components/AuthLayout/AuthLayout'
 import { useAuth } from '@/hooks/useAuth'
@@ -15,6 +16,7 @@ import {
 } from '@/lib/validation'
 
 function RegisterPage() {
+  const { t } = useTranslation()
   const { register } = useAuth()
   const location = useLocation()
 
@@ -31,13 +33,15 @@ function RegisterPage() {
 
     const name = nickname.trim()
     if (name.length < MIN_NICKNAME_LENGTH || name.length > MAX_NICKNAME_LENGTH) {
-      return setError(`Nickname must be ${MIN_NICKNAME_LENGTH}–${MAX_NICKNAME_LENGTH} characters.`)
+      return setError(
+        t('errors.nicknameLength', { min: MIN_NICKNAME_LENGTH, max: MAX_NICKNAME_LENGTH }),
+      )
     }
-    if (!isValidEmail(email)) return setError('Enter a valid email address.')
+    if (!isValidEmail(email)) return setError(t('errors.invalidEmail'))
     if (password.length < MIN_PASSWORD_LENGTH) {
-      return setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+      return setError(t('errors.passwordLength', { min: MIN_PASSWORD_LENGTH }))
     }
-    if (password !== confirm) return setError('Passwords do not match.')
+    if (password !== confirm) return setError(t('errors.passwordsMismatch'))
 
     setBusy(true)
     try {
@@ -51,15 +55,12 @@ function RegisterPage() {
   }
 
   return (
-    <AuthLayout
-      title="Create an Account"
-      subtitle="Provide your details, verify your email, and set a password"
-    >
+    <AuthLayout title={t('auth.createAccount')} subtitle={t('auth.registerSubtitle')}>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <AuthField
           Icon={UserIcon}
           name="nickname"
-          placeholder="Enter your nickname"
+          placeholder={t('auth.nickname')}
           autoComplete="nickname"
           maxLength={MAX_NICKNAME_LENGTH}
           value={nickname}
@@ -70,7 +71,7 @@ function RegisterPage() {
           Icon={LetterIcon}
           type="email"
           name="email"
-          placeholder="Email address"
+          placeholder={t('auth.emailAddress')}
           autoComplete="email"
           inputMode="email"
           value={email}
@@ -81,7 +82,7 @@ function RegisterPage() {
           Icon={LockIcon}
           type="password"
           name="password"
-          placeholder="Enter password"
+          placeholder={t('auth.enterPassword')}
           autoComplete="new-password"
           value={password}
           onChange={setPassword}
@@ -91,7 +92,7 @@ function RegisterPage() {
           Icon={LockIcon}
           type="password"
           name="confirm-password"
-          placeholder="Confirm password"
+          placeholder={t('auth.confirmPassword')}
           autoComplete="new-password"
           value={confirm}
           onChange={setConfirm}
@@ -104,13 +105,13 @@ function RegisterPage() {
         )}
 
         <button className="auth-submit" type="submit" disabled={busy}>
-          {busy ? 'Please wait…' : 'Continue'}
+          {busy ? t('auth.pleaseWait') : t('auth.continue')}
         </button>
 
         <p className="auth-footer">
-          Have an account?
+          {t('auth.haveAccount')}
           <Link className="auth-link" to="/login" state={location.state}>
-            Log in
+            {t('nav.logIn')}
           </Link>
         </p>
       </form>

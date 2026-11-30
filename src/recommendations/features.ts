@@ -112,7 +112,7 @@ async function fetchFeatures(ref: TitleRef): Promise<TitleFeatures | null> {
 
   try {
     const data = await getJson<RawDetails>(
-      `/${path}/${ref.id}?language=en-US&append_to_response=keywords,credits`,
+      `/${path}/${ref.id}?append_to_response=keywords,credits`,
     )
     return toFeatures(ref.kind, data)
   } catch {

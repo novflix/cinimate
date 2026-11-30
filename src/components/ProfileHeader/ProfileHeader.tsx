@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import Avatar from '@/components/Avatar/Avatar'
 import './ProfileHeader.css'
 
@@ -14,6 +15,7 @@ type ProfileHeaderProps = {
 
 // The banner and the avatar are static for now; uploading custom ones comes later.
 function ProfileHeader({ name, subtitle, corner, children }: ProfileHeaderProps) {
+  const { t } = useTranslation()
   return (
     <header className="profile-header">
       <div className="profile-header__banner" aria-hidden="true" />
@@ -25,7 +27,7 @@ function ProfileHeader({ name, subtitle, corner, children }: ProfileHeaderProps)
         </div>
 
         <div className="profile-header__identity">
-          <h1 className="profile-header__name">{name ?? 'Unnamed'}</h1>
+          <h1 className="profile-header__name">{name ?? t('person.unnamed')}</h1>
           {subtitle && <p className="profile-header__subtitle">{subtitle}</p>}
         </div>
 

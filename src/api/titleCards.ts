@@ -7,7 +7,7 @@ const MAX_CACHED_CARDS = 300
 
 /** What a card needs, from the plain title endpoint: no credits, no recommendations. */
 async function loadCard({ kind, id }: TitleRef): Promise<PopularMediaItem> {
-  const path = kind === 'movie' ? `/movie/${id}?language=en-US` : `/tv/${id}?language=en-US`
+  const path = kind === 'movie' ? `/movie/${id}` : `/tv/${id}`
   const data = await getJson<TmdbTrendingItem>(path)
 
   const title = (kind === 'movie' ? data.title : data.name) ?? ''

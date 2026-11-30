@@ -1,6 +1,7 @@
 import { useState, type ComponentType, type InputHTMLAttributes } from 'react'
 import { EyeIcon } from '@solar-icons/react/linear/eye'
 import { EyeClosedIcon } from '@solar-icons/react/linear/eye-closed'
+import { useTranslation } from 'react-i18next'
 import './AuthField.css'
 
 interface AuthFieldProps
@@ -12,6 +13,7 @@ interface AuthFieldProps
 }
 
 function AuthField({ Icon, type = 'text', value, onChange, ...inputProps }: AuthFieldProps) {
+  const { t } = useTranslation()
   const [revealed, setRevealed] = useState(false)
   const isPassword = type === 'password'
 
@@ -31,7 +33,7 @@ function AuthField({ Icon, type = 'text', value, onChange, ...inputProps }: Auth
         <button
           type="button"
           className="auth-field__toggle"
-          aria-label={revealed ? 'Hide password' : 'Show password'}
+          aria-label={t(revealed ? 'auth.hidePassword' : 'auth.showPassword')}
           aria-pressed={revealed}
           onClick={() => setRevealed((current) => !current)}
         >

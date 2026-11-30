@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import './UndoToast.css'
 
 type UndoToastProps = {
@@ -10,7 +11,8 @@ type UndoToastProps = {
   duration?: number
 }
 
-function UndoToast({ message, actionLabel = 'Undo', onAction, onClose, duration = 6000 }: UndoToastProps) {
+function UndoToast({ message, actionLabel, onAction, onClose, duration = 6000 }: UndoToastProps) {
+  const { t } = useTranslation()
   useEffect(() => {
     const timer = window.setTimeout(onClose, duration)
     return () => window.clearTimeout(timer)
@@ -20,7 +22,7 @@ function UndoToast({ message, actionLabel = 'Undo', onAction, onClose, duration 
     <div className="undo-toast" role="status" aria-live="polite">
       <span className="undo-toast__message">{message}</span>
       <button className="undo-toast__action" type="button" onClick={onAction}>
-        {actionLabel}
+        {actionLabel ?? t('common.undo')}
       </button>
     </div>
   )

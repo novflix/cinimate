@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { UserIcon } from '@solar-icons/react/bold/user'
+import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '@/assets/logo.svg'
 import Avatar from '@/components/Avatar/Avatar'
@@ -8,6 +9,7 @@ import { homePath, navItems } from '@/navigation'
 import './Navbar.css'
 
 function Navbar() {
+  const { t } = useTranslation()
   const { pathname } = useLocation()
   const { user } = useAuth()
 
@@ -52,11 +54,11 @@ function Navbar() {
 
   return (
     <header className="navbar">
-      <Link className="navbar__logo" to={homePath} aria-label="Cinimate home">
+      <Link className="navbar__logo" to={homePath} aria-label={t('nav.logoHome')}>
         <img src={logo} alt="Cinimate" />
       </Link>
 
-      <nav ref={navRef} className="navbar__nav" aria-label="Main">
+      <nav ref={navRef} className="navbar__nav" aria-label={t('nav.main')}>
         <span ref={indicatorRef} className="navbar__indicator" aria-hidden="true" />
 
         {navItems.map((item, index) => (
@@ -69,7 +71,7 @@ function Navbar() {
             to={item.href}
             end={item.href === homePath}
           >
-            {item.label}
+            {t(item.labelKey)}
           </NavLink>
         ))}
       </nav>
@@ -77,7 +79,7 @@ function Navbar() {
       <Link
         className="navbar__profile"
         to={user ? '/profile' : '/login'}
-        aria-label={user ? 'Open profile' : 'Log in'}
+        aria-label={t(user ? 'nav.openProfile' : 'nav.logIn')}
       >
         {user ? <Avatar name={user.displayName} /> : <UserIcon size={20} color="var(--accent)" />}
       </Link>

@@ -1,5 +1,6 @@
 import { applyFilters, baselineFilters } from '@/api/filters'
 import { createResource, type Resource } from '@/api/resource'
+import i18n, { getLocale } from '@/i18n'
 import {
   getJson,
   parseIsoDate,
@@ -237,8 +238,8 @@ export function titleDetailsResource(kind: MediaKind, id: number): Resource<Titl
 async function loadTitleDetails(kind: MediaKind, id: number): Promise<TitleDetails> {
   const path =
     kind === 'movie'
-      ? `/movie/${id}?language=en-US&append_to_response=credits,release_dates,recommendations,similar`
-      : `/tv/${id}?language=en-US&append_to_response=credits,content_ratings,recommendations,similar`
+      ? `/movie/${id}?append_to_response=credits,release_dates,recommendations,similar`
+      : `/tv/${id}?append_to_response=credits,content_ratings,recommendations,similar`
 
   const data = await getJson<TmdbDetails>(path)
   return toTitleDetails(data, kind)
@@ -274,7 +275,7 @@ export function formatMoney(value: number): string {
 export function formatFullDate(date: string): string {
   if (!date) return '—'
 
-  return parseIsoDate(date).toLocaleDateString('en-US', {
+  return parseIsoDate(date).toLocaleDateString(getLocale(), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -284,7 +285,8 @@ export function formatFullDate(date: string): string {
 /** 6335 → `6,335 votes`. */
 export function formatVoteCount(votes: number): string {
   if (!votes) return '—'
-  return `${votes.toLocaleString('en-US')} ${votes === 1 ? 'vote' : 'votes'}`
+  const label = i18n.t(votes === 1 ? 'common.vote' : 'common.votes')
+  return `${votes.toLocaleString(getLocale())} ${label}`
 }
 
 /** `en` → `English`. */
@@ -292,7 +294,7 @@ export function languageName(code: string): string {
   if (!code || code === 'xx') return '—'
 
   try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code
+    return new Intl.DisplayNames([getLocale()], { type: 'language' }).of(code) ?? code
   } catch {
     return code
   }

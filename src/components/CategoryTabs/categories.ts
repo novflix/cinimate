@@ -1,10 +1,10 @@
 export const categories = [
-  { id: 'popular', label: 'Popular' },
-  { id: 'now-playing', label: 'Now in theaters' },
-  { id: 'coming-soon', label: 'Coming Soon' },
-  { id: 'classic', label: 'Classic' },
-  { id: 'new-releases', label: `New ${new Date().getFullYear()}` },
-  { id: 'seasonal', label: 'Seasonal' },
+  { id: 'popular', labelKey: 'categories.popular' },
+  { id: 'now-playing', labelKey: 'categories.nowPlaying' },
+  { id: 'coming-soon', labelKey: 'categories.comingSoon' },
+  { id: 'classic', labelKey: 'categories.classic' },
+  { id: 'new-releases', labelKey: 'categories.newReleases' },
+  { id: 'seasonal', labelKey: 'categories.seasonal' },
 ] as const
 
 export type CategoryId = (typeof categories)[number]['id']

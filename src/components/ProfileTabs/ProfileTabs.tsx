@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import './ProfileTabs.css'
 
 export type ProfileTab = {
@@ -19,6 +20,7 @@ type ProfileTabsProps = {
 type Indicator = { x: number; width: number }
 
 function ProfileTabs({ tabs, activeId, onChange, idPrefix }: ProfileTabsProps) {
+  const { t } = useTranslation()
   const listRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [indicator, setIndicator] = useState<Indicator | null>(null)
@@ -78,7 +80,7 @@ function ProfileTabs({ tabs, activeId, onChange, idPrefix }: ProfileTabsProps) {
   }
 
   return (
-    <div className="profile-tabs" role="tablist" aria-label="Your titles" ref={listRef}>
+    <div className="profile-tabs" role="tablist" aria-label={t('profile.yourTitles')} ref={listRef}>
       {indicator && (
         <span
           className={`profile-tabs__indicator${animated ? ' profile-tabs__indicator--animated' : ''}${

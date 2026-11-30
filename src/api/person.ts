@@ -1,5 +1,6 @@
 import { GENRES } from '@/api/filters'
 import { createResource, type Resource } from '@/api/resource'
+import i18n from '@/i18n'
 import {
   getJson,
   toPopularMediaItem,
@@ -126,7 +127,7 @@ export function personDetailsResource(id: number): Resource<PersonDetails> {
 /** One request: the credits are appended to the person. */
 async function loadPersonDetails(id: number): Promise<PersonDetails> {
   const data = await getJson<TmdbPersonDetails>(
-    `/person/${id}?language=en-US&append_to_response=combined_credits`,
+    `/person/${id}?append_to_response=combined_credits`,
   )
 
   return toPersonDetails(data)
@@ -134,10 +135,10 @@ async function loadPersonDetails(id: number): Promise<PersonDetails> {
 
 /** `1 movie`, `14 movies`. */
 export function formatMovieCount(count: number): string {
-  return `${count} ${count === 1 ? 'movie' : 'movies'}`
+  return i18n.t('person.moviesCount', { count })
 }
 
-/** `1 series`, `8 series`: the word does not change. */
+/** `1 series`, `8 series`: the word does not change in English. */
 export function formatSeriesCount(count: number): string {
-  return `${count} series`
+  return i18n.t('person.seriesCount', { count })
 }

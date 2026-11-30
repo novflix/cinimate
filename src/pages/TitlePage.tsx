@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   formatFullDate,
   formatMoney,
@@ -29,6 +30,7 @@ const expandedSimilar = new Set<string>()
 
 /** The user's own score of a watched title, shown next to the TMDB rating in the meta line. */
 function UserRating({ details }: { details: TitleDetails }) {
+  const { t } = useTranslation()
   const { isWatched, getRating } = useLibrary()
   const rating = isWatched(details) ? getRating(details) : null
 
@@ -38,40 +40,40 @@ function UserRating({ details }: { details: TitleDetails }) {
     <span
       className="title-page__user-rating"
       style={{ '--rating-color': ratingColor(rating) } as CSSProperties}
-      aria-label={`Your rating: ${rating} out of 10`}
+      aria-label={t('title.yourRating', { rating })}
     >
       <StarIcon size={13} aria-hidden="true" />
-      You {rating}
+      {t('title.youRated', { rating })}
     </span>
   )
 }
 
-function buildFacts(details: TitleDetails): Fact[] {
+function buildFacts(details: TitleDetails, t: (key: string) => string): Fact[] {
   const isMovie = details.kind === 'movie'
 
   return [
-    { label: 'Status', value: details.status || '—' },
+    { label: t('title.status'), value: details.status || '—' },
     {
-      label: isMovie ? 'Release Date' : 'First Air Date',
+      label: isMovie ? t('title.releaseDate') : t('title.firstAirDate'),
       value: formatFullDate(details.releaseDate),
     },
-    { label: 'Language', value: languageName(details.language) },
+    { label: t('title.language'), value: languageName(details.language) },
     isMovie
-      ? { label: 'Budget', value: formatMoney(details.budget) }
-      : { label: 'Seasons', value: details.seasons ? String(details.seasons) : '—' },
+      ? { label: t('title.budget'), value: formatMoney(details.budget) }
+      : { label: t('title.seasons'), value: details.seasons ? String(details.seasons) : '—' },
     isMovie
-      ? { label: 'Revenue', value: formatMoney(details.revenue) }
-      : { label: 'Episodes', value: details.episodes ? String(details.episodes) : '—' },
-    { label: 'Vote Count', value: formatVoteCount(details.votes) },
+      ? { label: t('title.revenue'), value: formatMoney(details.revenue) }
+      : { label: t('title.episodes'), value: details.episodes ? String(details.episodes) : '—' },
+    { label: t('title.voteCount'), value: formatVoteCount(details.votes) },
   ]
 }
 
-function metaParts(details: TitleDetails): string[] {
+function metaParts(details: TitleDetails, t: (key: string) => string): string[] {
   return [
     details.year,
     details.runtime ? formatRuntime(details.runtime) : '',
     details.certification ?? '',
-    details.kind === 'movie' ? 'Movie' : 'Series',
+    details.kind === 'movie' ? t('title.movie') : t('title.series'),
   ].filter(Boolean)
 }
 
@@ -81,10 +83,11 @@ type TitleViewProps = {
 }
 
 function TitlePageSkeleton() {
+  const { t } = useTranslation()
   return (
     <div className="title-page" aria-busy="true">
       <span className="visually-hidden" role="status">
-        Loading title details…
+        {t('title.loading')}
       </span>
 
       <div className="title-hero title-hero--loading" aria-hidden="true" />
@@ -115,6 +118,7 @@ function TitlePageSkeleton() {
 }
 
 function TitleView({ kind, id }: TitleViewProps) {
+  const { t } = useTranslation()
   const { details, error, isLoading, reload } = useTitleDetails(kind, id)
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const similarKey = `${kind}-${id}`
@@ -153,13 +157,13 @@ function TitleView({ kind, id }: TitleViewProps) {
     return (
       <div className="title-page">
         <div className="title-page__status" role="status">
-          <p>This title is unavailable right now.</p>
+          <p>{t('errors.titleUnavailable')}</p>
           <div className="title-page__status-actions">
             <button type="button" className="title-page__retry" onClick={reload}>
-              Try again
+              {t('common.retry')}
             </button>
             <Link className="title-page__home" to={homePath}>
-              Back to home
+              {t('common.backHome')}
             </Link>
           </div>
         </div>
@@ -167,7 +171,7 @@ function TitleView({ kind, id }: TitleViewProps) {
     )
   }
 
-  const meta = metaParts(details)
+  const meta = metaParts(details, t)
   const hasRating = details.votes > 0 && details.rating > 0
 
   return (
@@ -197,7 +201,7 @@ function TitleView({ kind, id }: TitleViewProps) {
           </div>
 
           <dl className="title-page__facts">
-            {buildFacts(details).map((fact) => (
+            {buildFacts(details, t).map((fact) => (
               <div className="title-page__fact" key={fact.label}>
                 <dt>{fact.label}</dt>
                 <dd>{fact.value}</dd>
@@ -208,7 +212,7 @@ function TitleView({ kind, id }: TitleViewProps) {
 
         {details.cast.length > 0 && (
           <MediaRail
-            title="Cast"
+            title={t('title.cast')}
             items={details.cast}
             itemKey={(person) => person.id}
             itemClassName={personItemClass}
@@ -218,7 +222,7 @@ function TitleView({ kind, id }: TitleViewProps) {
 
         {details.crew.length > 0 && (
           <MediaRail
-            title="Crew"
+            title={t('title.crew')}
             items={details.crew}
             itemKey={(person) => person.id}
             itemClassName={personItemClass}
@@ -227,7 +231,7 @@ function TitleView({ kind, id }: TitleViewProps) {
         )}
 
         {details.similar.length > 0 && (
-          <section className="title-page__similar" aria-label="Similar titles">
+          <section className="title-page__similar" aria-label={t('title.similarTitles')}>
             <div className="title-page__similar-action">
               <button
                 type="button"
@@ -240,14 +244,14 @@ function TitleView({ kind, id }: TitleViewProps) {
                   setShowSimilar((value) => !value)
                 }}
               >
-                {showSimilar ? 'Hide Similar' : 'Watch Similar'}
+                {showSimilar ? t('title.hideSimilar') : t('title.watchSimilar')}
               </button>
             </div>
 
             {showSimilar && (
               <div className="title-page__similar-list" ref={similarRef}>
-                <h2 className="title-page__similar-title">Similar</h2>
-                <MediaGrid label="Similar" items={details.similar} />
+                <h2 className="title-page__similar-title">{t('title.similar')}</h2>
+                <MediaGrid label={t('title.similar')} items={details.similar} />
               </div>
             )}
           </section>
@@ -262,6 +266,7 @@ type TitlePageProps = {
 }
 
 function TitlePage({ kind }: TitlePageProps) {
+  const { t } = useTranslation()
   const { id } = useParams()
   const numericId = Number(id)
 
@@ -269,9 +274,9 @@ function TitlePage({ kind }: TitlePageProps) {
     return (
       <div className="title-page">
         <div className="title-page__status" role="status">
-          <p>This title does not exist.</p>
+          <p>{t('errors.titleMissing')}</p>
           <Link className="title-page__home" to={homePath}>
-            Back to home
+            {t('common.backHome')}
           </Link>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { PopularMediaItem } from '@/api/tmdb'
 import MediaCard from '@/components/MediaCard/MediaCard'
 import { MediaCardSkeleton } from '@/components/Skeleton/Skeleton'
@@ -113,6 +114,7 @@ function ForYouFeed({
   loadingMore,
   canLoadMore,
 }: ForYouFeedProps) {
+  const { t } = useTranslation()
   const listRef = useRef<HTMLUListElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const { columns } = useGridLayout(listRef, FEED_MOBILE_COLUMNS)
@@ -205,7 +207,7 @@ function ForYouFeed({
 
   return (
     <>
-      <ul ref={listRef} className="card-grid" style={gridStyle(columns)} aria-label="Recommended for you">
+      <ul ref={listRef} className="card-grid" style={gridStyle(columns)} aria-label={t('forYou.recommended')}>
         {columns > 0 &&
           visible.map((item, index) => {
             const key = keyOf(item)

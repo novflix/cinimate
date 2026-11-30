@@ -13,6 +13,7 @@ import {
   type TextMatch,
 } from '@/api/searchText'
 import { getJson, type MediaKind, type TmdbTrendingItem } from '@/api/tmdb'
+import i18n, { getTmdbLanguage } from '@/i18n'
 
 const RESULT_LIMIT = 40
 const CREDITS_PERSON_LIMIT = 3
@@ -227,19 +228,27 @@ function addScored(collected: Map<string, Scored>, next: Scored): void {
 function matchLabel(scored: Scored): string | null {
   switch (scored.match) {
     case 'actor':
-      return scored.detail ? `Starring ${scored.detail}` : 'Actor match'
+      return scored.detail
+        ? i18n.t('match.actor', { name: scored.detail })
+        : i18n.t('match.actorFallback')
     case 'director':
-      return scored.detail ? `Directed by ${scored.detail}` : 'Director match'
+      return scored.detail
+        ? i18n.t('match.director', { name: scored.detail })
+        : i18n.t('match.directorFallback')
     case 'genre':
-      return scored.detail ? `Genre: ${scored.detail}` : 'Genre match'
+      return scored.detail
+        ? i18n.t('match.genre', { name: scored.detail })
+        : i18n.t('match.genreFallback')
     case 'keyword':
-      return scored.detail ? `Keyword: ${scored.detail}` : 'Keyword match'
+      return scored.detail
+        ? i18n.t('match.keyword', { name: scored.detail })
+        : i18n.t('match.keywordFallback')
     case 'overview':
-      return 'Description match'
+      return i18n.t('match.overview')
     case 'fuzzy':
-      return 'Close match'
+      return i18n.t('match.fuzzy')
     case 'alt-title':
-      return 'Alternative title'
+      return i18n.t('match.altTitle')
     default:
       return null
   }
@@ -287,7 +296,7 @@ function finalize(collected: Map<string, Scored>): SearchResult[] {
 
 async function fetchMulti(variant: string): Promise<TmdbSearchItem[]> {
   const response = await getJson<TmdbList<TmdbSearchItem>>(
-    `/search/multi?query=${encodeURIComponent(variant)}&language=en-US&page=1&include_adult=false`,
+    `/search/multi?query=${encodeURIComponent(variant)}&page=1&include_adult=false`,
   )
 
   return response.results
@@ -295,7 +304,8 @@ async function fetchMulti(variant: string): Promise<TmdbSearchItem[]> {
 
 async function fetchPeople(variant: string, language: string): Promise<TmdbPerson[]> {
   const response = await getJson<TmdbList<TmdbPerson>>(
-    `/search/person?query=${encodeURIComponent(variant)}&language=${language}&page=1&include_adult=false`,
+    `/search/person?query=${encodeURIComponent(variant)}&page=1&include_adult=false`,
+    { language },
   )
 
   return response.results
@@ -309,9 +319,7 @@ function personMatch(query: string, person: TmdbPerson): number {
 }
 
 async function loadCredits(query: string, person: TmdbPerson): Promise<Scored[]> {
-  const response = await getJson<TmdbCombinedCredits>(
-    `/person/${person.id}/combined_credits?language=en-US`,
-  )
+  const response = await getJson<TmdbCombinedCredits>(`/person/${person.id}/combined_credits`)
 
   const results: Scored[] = []
 
@@ -341,12 +349,15 @@ async function loadCredits(query: string, person: TmdbPerson): Promise<Scored[]>
 }
 
 async function loadPeopleResults(query: string): Promise<Scored[]> {
-  const language = hasCyrillic(query) ? 'ru-RU' : 'en-US'
+  const contentLanguage = getTmdbLanguage()
+  // Cyrillic names are also searched in Russian so a Russian query can find a person whose
+  // English-language profile does not contain it. The selected language is always fetched too.
+  const language = hasCyrillic(query) ? 'ru-RU' : contentLanguage
   const variants = primaryVariants(query)
   const requests = variants.map((variant) => fetchPeople(variant, language))
 
-  if (language !== 'en-US') {
-    requests.push(...variants.map((variant) => fetchPeople(variant, 'en-US')))
+  if (language !== contentLanguage) {
+    requests.push(...variants.map((variant) => fetchPeople(variant, contentLanguage)))
   }
 
   const responses = await Promise.allSettled(requests)
@@ -383,7 +394,7 @@ function discoverPaths(entry: GenreEntry, suffix: string): [string, MediaKind][]
 }
 
 async function loadGenreResults(query: string, genre: GenreEntry): Promise<Scored[]> {
-  const suffix = `sort_by=popularity.desc&vote_count.gte=${QUALITY.minVotes}&language=en-US&page=1`
+  const suffix = `sort_by=popularity.desc&vote_count.gte=${QUALITY.minVotes}&page=1`
   const paths = discoverPaths(genre, suffix)
 
   const responses = await Promise.allSettled(
@@ -424,7 +435,7 @@ async function loadKeywordResults(query: string): Promise<Scored[]> {
 
   if (!keyword) return []
 
-  const suffix = `with_keywords=${keyword.id}&sort_by=popularity.desc&vote_count.gte=${QUALITY.minVotes}&language=en-US&page=1`
+  const suffix = `with_keywords=${keyword.id}&sort_by=popularity.desc&vote_count.gte=${QUALITY.minVotes}&page=1`
   const paths: [string, MediaKind][] = [
     [`/discover/movie?${suffix}`, 'movie'],
     [`/discover/tv?${suffix}`, 'series'],
@@ -470,7 +481,7 @@ async function loadPool(language: string): Promise<PoolItem[]> {
   if (running) return running
 
   const request = (async () => {
-    const base = `sort_by=popularity.desc&vote_count.gte=100&language=${language}`
+    const base = 'sort_by=popularity.desc&vote_count.gte=100'
     const paths: [string, MediaKind][] = [
       [`/discover/movie?${base}&page=1`, 'movie'],
       [`/discover/movie?${base}&page=2`, 'movie'],
@@ -481,7 +492,7 @@ async function loadPool(language: string): Promise<PoolItem[]> {
     const responses = await Promise.allSettled(
       paths.map(async ([path, kind]) => ({
         kind,
-        response: await getJson<TmdbList<TmdbSearchItem>>(path),
+        response: await getJson<TmdbList<TmdbSearchItem>>(path, { language }),
       })),
     )
 
@@ -540,6 +551,13 @@ export function peekSearch(query: string): SearchResult[] | undefined {
 
 export function invalidateSearch(query: string): void {
   searchCache.delete(cacheKey(query))
+}
+
+/** Drops search results fetched in the previous language. */
+export function clearSearchCache(): void {
+  searchCache.clear()
+  poolCache.clear()
+  poolInFlight.clear()
 }
 
 function cacheResults(query: string, results: SearchResult[]): void {
@@ -634,7 +652,7 @@ export async function searchMedia(
     if (extraVariants.length > 0) emit()
 
     try {
-      const pool = await loadPool(hasCyrillic(raw) ? 'ru-RU' : 'en-US')
+      const pool = await loadPool(hasCyrillic(raw) ? 'ru-RU' : getTmdbLanguage())
       for (const item of poolMatches(raw, pool)) addScored(collected, item)
       emit()
     } catch {

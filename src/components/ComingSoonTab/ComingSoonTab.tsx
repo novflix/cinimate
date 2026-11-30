@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import FeedStatus from '@/components/FeedStatus/FeedStatus'
 import MediaGrid from '@/components/MediaGrid/MediaGrid'
 import { MediaGridSkeleton } from '@/components/Skeleton/Skeleton'
@@ -6,13 +7,14 @@ import { useComingSoonMedia } from '@/hooks/useComingSoonMedia'
 import '@/components/PopularTab/PopularTab.css'
 
 function ComingSoonTab() {
+  const { t } = useTranslation()
   const { media, error, isLoading, reload } = useComingSoonMedia()
 
   if (isLoading) {
     return (
-      <section className="popular-tab" aria-label="Coming soon" aria-busy="true">
+      <section className="popular-tab" aria-label={t('categories.comingSoon')} aria-busy="true">
         <span className="visually-hidden" role="status">
-          Loading upcoming titles…
+          {t('home.loadingUpcoming')}
         </span>
         <MediaGridSkeleton />
       </section>
@@ -21,19 +23,19 @@ function ComingSoonTab() {
 
   if (error || !media) {
     return (
-      <section className="popular-tab" aria-label="Coming soon">
-        <FeedStatus message="Upcoming titles are unavailable right now." onRetry={reload} />
+      <section className="popular-tab" aria-label={t('categories.comingSoon')}>
+        <FeedStatus message={t('errors.upcomingUnavailable')} onRetry={reload} />
       </section>
     )
   }
 
   return (
-    <section className="popular-tab" aria-label="Coming soon">
+    <section className="popular-tab" aria-label={t('categories.comingSoon')}>
       {media.length === 0 ? (
-        <p className="popular-tab__status">No upcoming titles found.</p>
+        <p className="popular-tab__status">{t('home.noUpcoming')}</p>
       ) : (
         <div className="popular-tab__content">
-          <MediaGrid label="Coming soon" items={media} variant="upcoming" />
+          <MediaGrid label={t('categories.comingSoon')} items={media} variant="upcoming" />
         </div>
       )}
     </section>

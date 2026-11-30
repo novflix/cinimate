@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { SettingsIcon } from '@solar-icons/react/linear/settings'
 import { ShuffleIcon } from '@solar-icons/react/linear/shuffle'
+import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import FeedStatus from '@/components/FeedStatus/FeedStatus'
 import MediaCard from '@/components/MediaCard/MediaCard'
@@ -12,20 +13,22 @@ import { useLibrary } from '@/hooks/useLibrary'
 import { useTitleCards } from '@/hooks/useTitleCards'
 import { titleKey, type TitleRef } from '@/lib/library'
 import { formatRating } from '@/api/tmdb'
+import i18n, { getLocale } from '@/i18n'
 import { homePath } from '@/navigation'
 import './ProfilePage.css'
 
 type TabId = 'watchlist' | 'watched'
 
-const emptyMessages: Record<TabId, { title: string; hint: string }> = {
-  watchlist: {
-    title: 'Your watchlist is empty',
-    hint: 'Tap the bookmark on any movie or series to save it for later.',
-  },
-  watched: {
-    title: 'Nothing watched yet',
-    hint: 'Tap the eye on a title you have seen and it will show up here.',
-  },
+function emptyMessage(tab: TabId): { title: string; hint: string } {
+  return tab === 'watchlist'
+    ? {
+        title: i18n.t('profile.watchlistEmptyTitle'),
+        hint: i18n.t('profile.watchlistEmptyHint'),
+      }
+    : {
+        title: i18n.t('profile.watchedEmptyTitle'),
+        hint: i18n.t('profile.watchedEmptyHint'),
+      }
 }
 
 function formatJoined(value: string | null): string | undefined {
@@ -34,7 +37,8 @@ function formatJoined(value: string | null): string | undefined {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return undefined
 
-  return `Joined ${date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`
+  const formatted = date.toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' })
+  return i18n.t('common.joined', { date: formatted })
 }
 
 /** The saved ids are turned into cards by TMDB; a skeleton holds each place until its card is in. */
@@ -46,9 +50,10 @@ function staggerStyle(index: number): CSSProperties {
 }
 
 function ProfileGrid({ titles, tab }: { titles: TitleRef[]; tab: TabId }) {
+  const { t } = useTranslation()
   const { cards, hasFailed, retry } = useTitleCards(titles)
   const { removeFromWatchlist, removeFromWatched, getRating } = useLibrary()
-  const label = tab === 'watchlist' ? 'Watchlist' : 'Watched'
+  const label = t(tab === 'watchlist' ? 'profile.watchlist' : 'profile.watched')
   const remove = tab === 'watchlist' ? removeFromWatchlist : removeFromWatched
 
   return (
@@ -64,7 +69,10 @@ function ProfileGrid({ titles, tab }: { titles: TitleRef[]; tab: TabId }) {
                   showActions={false}
                   userRating={tab === 'watched' ? getRating(ref) : null}
                   onRemove={() => remove(ref)}
-                  removeLabel={`Remove ${item.title} from ${tab === 'watchlist' ? 'the watchlist' : 'watched'}`}
+                  removeLabel={t('profile.removeFrom', {
+                    title: item.title,
+                    list: t(tab === 'watchlist' ? 'profile.theWatchlist' : 'profile.watched'),
+                  })}
                 />
               ) : (
                 <MediaCardSkeleton />
@@ -73,7 +81,7 @@ function ProfileGrid({ titles, tab }: { titles: TitleRef[]; tab: TabId }) {
           ))}
       </ul>
 
-      {hasFailed && <FeedStatus message="Some titles could not be loaded." onRetry={retry} />}
+      {hasFailed && <FeedStatus message={t('errors.titlesUnavailable')} onRetry={retry} />}
     </>
   )
 }
@@ -93,6 +101,7 @@ function ProfileGridSkeleton() {
 }
 
 function ProfilePage() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const { ready, watchlist, watched, stats, library } = useLibrary()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -103,27 +112,27 @@ function ProfilePage() {
   if (!user) return null
 
   const tabs: ProfileTab[] = [
-    { id: 'watchlist', label: 'Watchlist', count: ready ? watchlist.length : null },
-    { id: 'watched', label: 'Watched', count: ready ? watched.length : null },
+    { id: 'watchlist', label: t('profile.watchlist'), count: ready ? watchlist.length : null },
+    { id: 'watched', label: t('profile.watched'), count: ready ? watched.length : null },
   ]
 
   const scores = Object.values(library.ratings)
   const average = scores.length > 0 ? scores.reduce((sum, value) => sum + value, 0) / scores.length : null
 
   const statItems = [
-    { label: 'Watched', value: ready ? stats.watched : '–', desktopOnly: false },
-    { label: 'Queued', value: ready ? stats.queued : '–', desktopOnly: false },
-    { label: 'Movies', value: ready ? stats.movies : '–', desktopOnly: false },
-    { label: 'Series', value: ready ? stats.series : '–', desktopOnly: false },
+    { label: t('profile.watched'), value: ready ? stats.watched : '–', desktopOnly: false },
+    { label: t('profile.queued'), value: ready ? stats.queued : '–', desktopOnly: false },
+    { label: t('profile.movies'), value: ready ? stats.movies : '–', desktopOnly: false },
+    { label: t('profile.series'), value: ready ? stats.series : '–', desktopOnly: false },
     {
-      label: 'Avg. rating',
+      label: t('profile.avgRating'),
       value: ready && average !== null ? formatRating(average) : '–',
       desktopOnly: true,
     },
   ]
 
   const titles = activeTab === 'watchlist' ? watchlist : watched
-  const empty = emptyMessages[activeTab]
+  const empty = emptyMessage(activeTab)
 
   return (
     <div className="profile">
@@ -131,7 +140,12 @@ function ProfilePage() {
         name={user.displayName}
         subtitle={formatJoined(user.createdAt)}
         corner={
-          <Link className="profile__settings" to="/settings" aria-label="Settings" title="Settings">
+          <Link
+            className="profile__settings"
+            to="/settings"
+            aria-label={t('nav.settings')}
+            title={t('nav.settings')}
+          >
             <SettingsIcon size={18} aria-hidden="true" />
           </Link>
         }
@@ -151,10 +165,15 @@ function ProfilePage() {
 
       <div className="profile__toolbar">
         {/* Placeholder: the roulette is built later, so the button stays disabled for now. */}
-        <button type="button" className="profile__roulette" disabled title="Coming soon">
+        <button
+          type="button"
+          className="profile__roulette"
+          disabled
+          title={t('categories.comingSoon')}
+        >
           <ShuffleIcon size={20} aria-hidden="true" />
-          What to watch?
-          <span className="profile__roulette-soon">Soon</span>
+          {t('profile.whatToWatch')}
+          <span className="profile__roulette-soon">{t('common.comingSoon')}</span>
         </button>
 
         <ProfileTabs

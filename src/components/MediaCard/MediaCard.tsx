@@ -5,6 +5,7 @@ import { EyeClosedIcon } from '@solar-icons/react/bold/eye-closed'
 import { StarIcon } from '@solar-icons/react/bold/star'
 import { TrashBinTrashIcon } from '@solar-icons/react/bold/trash-bin-trash'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { prefetchTitle } from '@/api/preload'
 import {
   formatDaysUntil,
@@ -61,6 +62,7 @@ function MediaCard({
   onDismiss,
   userRating = null,
 }: MediaCardProps) {
+  const { t } = useTranslation()
   const { isWatched, isWatchlisted, toggleWatched, toggleWatchlist } = useLibrary()
   const watched = isWatched(item)
   const watchlisted = isWatchlisted(item)
@@ -119,8 +121,8 @@ function MediaCard({
           <button
             className="media-card__remove"
             type="button"
-            aria-label={removeLabel ?? `Remove ${item.title}`}
-            title="Remove"
+            aria-label={removeLabel ?? t('actions.removeNamed', { title: item.title })}
+            title={t('actions.remove')}
             onClick={onRemove}
           >
             <TrashBinTrashIcon size={18} aria-hidden="true" />
@@ -130,8 +132,8 @@ function MediaCard({
           <button
             className="media-card__dismiss"
             type="button"
-            aria-label={`Not interested in ${item.title}`}
-            title="Not interested"
+            aria-label={t('actions.notInterestedIn', { title: item.title })}
+            title={t('actions.notInterested')}
             onClick={onDismiss}
           >
             <EyeClosedIcon size={18} aria-hidden="true" />
@@ -143,7 +145,7 @@ function MediaCard({
               <button
                 className={`media-card__action${watched ? ' media-card__action--active' : ''}`}
                 type="button"
-                aria-label={watched ? `Mark ${item.title} as unwatched` : `Mark ${item.title} as watched`}
+                aria-label={watched ? t('actions.markUnwatchedNamed', { title: item.title }) : t('actions.markWatchedNamed', { title: item.title })}
                 aria-pressed={watched}
                 onClick={() => toggleWatched(item)}
               >
@@ -155,8 +157,8 @@ function MediaCard({
               type="button"
               aria-label={
                 watchlisted
-                  ? `Remove ${item.title} from the watchlist`
-                  : `Add ${item.title} to the watchlist`
+                  ? t('actions.removeFromWatchlist', { title: item.title })
+                  : t('actions.addToWatchlistNamed', { title: item.title })
               }
               aria-pressed={watchlisted}
               onClick={() => toggleWatchlist(item)}
@@ -188,8 +190,8 @@ function MediaCard({
               <span
                 className="media-card__rating media-card__rating--user"
                 style={{ '--rating-color': ratingColor(userRating) } as CSSProperties}
-                title="Your rating"
-                aria-label={`Your rating: ${userRating} out of 10`}
+                title={t('actions.yourRating')}
+                aria-label={t('title.yourRating', { rating: userRating })}
               >
                 <StarIcon size={13} aria-hidden="true" />
                 {userRating}

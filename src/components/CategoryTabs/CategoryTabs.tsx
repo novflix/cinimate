@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { categories, type CategoryId } from './categories'
 import './CategoryTabs.css'
 
@@ -10,6 +11,7 @@ type CategoryTabsProps = {
 }
 
 function CategoryTabs({ activeId, onChange, onIntent }: CategoryTabsProps) {
+  const { t } = useTranslation()
   const tabsRef = useRef<HTMLDivElement>(null)
   const indicatorRef = useRef<HTMLSpanElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -59,7 +61,7 @@ function CategoryTabs({ activeId, onChange, onIntent }: CategoryTabsProps) {
       observer.disconnect()
       window.removeEventListener('resize', update)
     }
-  }, [activeIndex])
+  }, [activeIndex, t])
 
   const selectTab = (index: number) => {
     const tab = categories[index]
@@ -95,7 +97,7 @@ function CategoryTabs({ activeId, onChange, onIntent }: CategoryTabsProps) {
   }
 
   return (
-    <div ref={tabsRef} className="category-tabs" role="tablist" aria-label="Categories">
+    <div ref={tabsRef} className="category-tabs" role="tablist" aria-label={t('home.categories')}>
       <span ref={indicatorRef} className="category-tabs__indicator" aria-hidden="true" />
 
       {categories.map((category, index) => {
@@ -118,7 +120,7 @@ function CategoryTabs({ activeId, onChange, onIntent }: CategoryTabsProps) {
             onFocus={() => onIntent?.(category.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            {category.label}
+            {t(category.labelKey, { year: new Date().getFullYear() })}
           </button>
         )
       })}

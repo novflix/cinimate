@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import FeedStatus from '@/components/FeedStatus/FeedStatus'
 import MediaRail from '@/components/MediaRail/MediaRail'
 import { MediaRailSkeleton } from '@/components/Skeleton/Skeleton'
@@ -6,13 +7,14 @@ import { useNowPlayingMedia } from '@/hooks/useNowPlayingMedia'
 import '@/components/PopularTab/PopularTab.css'
 
 function NowPlayingTab() {
+  const { t } = useTranslation()
   const { media, error, isLoading, reload } = useNowPlayingMedia()
 
   if (isLoading) {
     return (
-      <section className="popular-tab" aria-label="Now in theaters" aria-busy="true">
+      <section className="popular-tab" aria-label={t('categories.nowPlaying')} aria-busy="true">
         <span className="visually-hidden" role="status">
-          Loading titles in theaters…
+          {t('home.loadingNowPlaying')}
         </span>
         <MediaRailSkeleton />
         <MediaRailSkeleton />
@@ -22,9 +24,9 @@ function NowPlayingTab() {
 
   if (error || !media) {
     return (
-      <section className="popular-tab" aria-label="Now in theaters">
+      <section className="popular-tab" aria-label={t('categories.nowPlaying')}>
         <FeedStatus
-          message="Titles in theaters are unavailable right now."
+          message={t('errors.nowPlayingUnavailable')}
           onRetry={reload}
         />
       </section>
@@ -34,14 +36,14 @@ function NowPlayingTab() {
   const isEmpty = media.movies.length === 0 && media.animation.length === 0
 
   return (
-    <section className="popular-tab" aria-label="Now in theaters">
+    <section className="popular-tab" aria-label={t('categories.nowPlaying')}>
       {isEmpty ? (
-        <p className="popular-tab__status">No titles are in theaters right now.</p>
+        <p className="popular-tab__status">{t('home.noInTheaters')}</p>
       ) : (
         <div className="popular-tab__content">
-          {media.movies.length > 0 && <MediaRail title="Movies" items={media.movies} priority />}
+          {media.movies.length > 0 && <MediaRail title={t('common.movies')} items={media.movies} priority />}
           {media.animation.length > 0 && (
-            <MediaRail title="Animation" items={media.animation} />
+            <MediaRail title={t('common.animation')} items={media.animation} />
           )}
         </div>
       )}

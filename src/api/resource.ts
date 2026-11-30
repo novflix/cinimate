@@ -17,6 +17,8 @@ export type Resource<T> = {
   prefetch: () => Promise<void>
   /** Marks the data as stale so the next request refreshes it. */
   invalidate: () => void
+  /** Drops the data; used when localized content has to be fetched in another language. */
+  clear: () => void
 }
 
 type ResourceOptions = {
@@ -25,6 +27,13 @@ type ResourceOptions = {
 }
 
 const DEFAULT_STALE_TIME = 10 * 60_000
+
+// Every resource is registered so a language change can drop all localized results at once.
+const allResources = new Set<{ clear: () => void }>()
+
+export function clearAllResources(): void {
+  allResources.forEach((resource) => resource.clear())
+}
 
 /**
  * A tiny request cache for a single loader: de-duplicates concurrent calls, keeps the last
@@ -38,6 +47,7 @@ export function createResource<T>(
   let updatedAt = 0
   let inFlight: Promise<T> | null = null
   let reportInFlightError = false
+  let generation = 0
   const listeners = new Set<() => void>()
 
   const setState = (next: ResourceState<T>) => {
@@ -55,6 +65,7 @@ export function createResource<T>(
     }
 
     reportInFlightError = reportError
+    const currentGeneration = generation
 
     // Keep previously loaded data visible while refreshing it, so the UI never falls back to a
     // skeleton just because the cache went stale.
@@ -62,13 +73,17 @@ export function createResource<T>(
       setState({ data: undefined, error: null, status: 'loading' })
     }
 
-    inFlight = loader()
+    const request = loader()
       .then((data) => {
+        if (currentGeneration !== generation) return data
+
         updatedAt = Date.now()
         setState({ data, error: null, status: 'success' })
         return data
       })
       .catch((error: unknown) => {
+        if (currentGeneration !== generation) throw error
+
         const hasData = state.data !== undefined
         const visible = reportInFlightError
 
@@ -80,14 +95,18 @@ export function createResource<T>(
         throw error
       })
       .finally(() => {
-        inFlight = null
-        reportInFlightError = false
+        // A cleared resource ignores its old request even if it resolves later.
+        if (inFlight === request) {
+          inFlight = null
+          reportInFlightError = false
+        }
       })
 
-    return inFlight
+    inFlight = request
+    return request
   }
 
-  return {
+  const resource: Resource<T> = {
     get() {
       if (state.data !== undefined) {
         if (!isFresh() && !inFlight) void refresh(false).catch(() => {})
@@ -130,5 +149,16 @@ export function createResource<T>(
     invalidate() {
       updatedAt = 0
     },
+
+    clear() {
+      generation += 1
+      inFlight = null
+      reportInFlightError = false
+      updatedAt = 0
+      setState({ data: undefined, error: null, status: 'idle' })
+    },
   }
+
+  allResources.add(resource)
+  return resource
 }

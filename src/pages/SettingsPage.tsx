@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Logout2Icon } from '@solar-icons/react/linear/logout-2'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import Avatar from '@/components/Avatar/Avatar'
 import { useAuth } from '@/hooks/useAuth'
+import i18n, { getLocale } from '@/i18n'
+import { useLanguage } from '@/i18n/useLanguage'
 import './SettingsPage.css'
 
 function formatJoined(value: string | null): string | null {
@@ -11,11 +14,14 @@ function formatJoined(value: string | null): string | null {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
 
-  return `Joined ${date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`
+  const formatted = date.toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' })
+  return i18n.t('common.joined', { date: formatted })
 }
 
 function SettingsPage() {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
+  const { code, options, change } = useLanguage()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
 
@@ -37,8 +43,8 @@ function SettingsPage() {
   return (
     <div className="settings-page">
       <header className="settings-page__header">
-        <h1 className="settings-page__title">Settings</h1>
-        <p className="settings-page__subtitle">Manage your account and preferences.</p>
+        <h1 className="settings-page__title">{t('settings.title')}</h1>
+        <p className="settings-page__subtitle">{t('settings.subtitle')}</p>
       </header>
 
       <section className="settings-card" aria-labelledby="settings-account">
@@ -49,7 +55,7 @@ function SettingsPage() {
 
           <div className="settings-card__identity">
             <h2 className="settings-card__name" id="settings-account">
-              {user.displayName ?? 'Your account'}
+              {user.displayName ?? t('common.yourAccount')}
             </h2>
             {joined && <p className="settings-card__meta">{joined}</p>}
           </div>
@@ -57,8 +63,29 @@ function SettingsPage() {
 
         <dl className="settings-list">
           <div className="settings-list__row">
-            <dt className="settings-list__label">Email</dt>
-            <dd className="settings-list__value">{user.email ?? 'Not set'}</dd>
+            <dt className="settings-list__label">{t('settings.email')}</dt>
+            <dd className="settings-list__value">{user.email ?? t('common.notSet')}</dd>
+          </div>
+
+          <div className="settings-list__row settings-list__row--language">
+            <div>
+              <dt className="settings-list__label">{t('settings.language')}</dt>
+              <dd className="settings-list__hint">{t('settings.languageHint')}</dd>
+            </div>
+            <dd className="settings-list__value">
+              <select
+                className="settings-select"
+                aria-label={t('settings.language')}
+                value={code}
+                onChange={(event) => change(event.target.value as typeof code)}
+              >
+                {options.map((option) => (
+                  <option key={option.code} value={option.code}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </dd>
           </div>
         </dl>
 
@@ -69,7 +96,7 @@ function SettingsPage() {
           disabled={busy}
         >
           <Logout2Icon size={18} aria-hidden="true" />
-          {busy ? 'Logging out…' : 'Log out'}
+          {busy ? t('settings.loggingOut') : t('settings.logout')}
         </button>
       </section>
     </div>
