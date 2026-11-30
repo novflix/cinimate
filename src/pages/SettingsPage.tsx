@@ -3,6 +3,7 @@ import { Logout2Icon } from '@solar-icons/react/linear/logout-2'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import Avatar from '@/components/Avatar/Avatar'
+import LanguageSelect from '@/components/LanguageSelect/LanguageSelect'
 import { useAuth } from '@/hooks/useAuth'
 import i18n, { getLocale } from '@/i18n'
 import { useLanguage } from '@/i18n/useLanguage'
@@ -72,19 +73,13 @@ function SettingsPage() {
               <dt className="settings-list__label">{t('settings.language')}</dt>
               <dd className="settings-list__hint">{t('settings.languageHint')}</dd>
             </div>
-            <dd className="settings-list__value">
-              <select
-                className="settings-select"
-                aria-label={t('settings.language')}
+            <dd className="settings-list__value settings-list__value--control">
+              <LanguageSelect
                 value={code}
-                onChange={(event) => change(event.target.value as typeof code)}
-              >
-                {options.map((option) => (
-                  <option key={option.code} value={option.code}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                options={options}
+                onChange={change}
+                ariaLabel={t('settings.language')}
+              />
             </dd>
           </div>
         </dl>

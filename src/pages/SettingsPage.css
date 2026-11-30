@@ -69,6 +69,11 @@
   gap: 16px;
 }
 
+.settings-list__row--language {
+  align-items: center;
+  gap: 20px;
+}
+
 .settings-list__label {
   color: var(--muted);
   font-size: 14px;
@@ -81,33 +86,16 @@
   text-align: right;
 }
 
+.settings-list__value--control {
+  flex-shrink: 0;
+  min-width: 220px;
+  text-align: left;
+}
+
 .settings-list__hint {
   margin: 3px 0 0;
   color: var(--muted);
   font-size: 12px;
-}
-
-.settings-select {
-  min-width: 140px;
-  height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background-color: rgb(255 255 255 / 5%);
-  color: var(--fg);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.settings-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.settings-select option {
-  background-color: var(--surface);
-  color: var(--fg);
 }
 
 .settings-card__logout {
@@ -158,10 +146,19 @@
 
   .settings-list__row {
     flex-direction: column;
-    gap: 2px;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .settings-list__row--language {
+    gap: 10px;
   }
 
   .settings-list__value {
     text-align: left;
+  }
+
+  .settings-list__value--control {
+    min-width: 0;
   }
 }
