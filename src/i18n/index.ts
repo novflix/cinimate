@@ -4,13 +4,15 @@ import de from './locales/de'
 import en from './locales/en'
 import es from './locales/es'
 import fr from './locales/fr'
+import ptBR from './locales/pt-BR'
+import ptPT from './locales/pt-PT'
 
-export type LanguageCode = 'en-US' | 'es-ES' | 'de-DE' | 'fr-FR'
+export type LanguageCode = 'en-US' | 'es-ES' | 'de-DE' | 'fr-FR' | 'pt-BR' | 'pt-PT'
 
 export type LanguageOption = {
   /** Stored value. */
   code: LanguageCode
-  /** i18next locale (language only, so `en-US` shares the English resource). */
+  /** i18next locale; uses the full code when regional variants need distinct strings. */
   ui: string
   /** Locale for `Intl` date and number formatting. */
   intl: string
@@ -24,6 +26,8 @@ export const languages: readonly LanguageOption[] = [
   { code: 'es-ES', ui: 'es', intl: 'es-ES', tmdb: 'es-ES', label: 'Español' },
   { code: 'de-DE', ui: 'de', intl: 'de-DE', tmdb: 'de-DE', label: 'Deutsch' },
   { code: 'fr-FR', ui: 'fr', intl: 'fr-FR', tmdb: 'fr-FR', label: 'Français' },
+  { code: 'pt-BR', ui: 'pt-BR', intl: 'pt-BR', tmdb: 'pt-BR', label: 'Português (Brasil)' },
+  { code: 'pt-PT', ui: 'pt-PT', intl: 'pt-PT', tmdb: 'pt-PT', label: 'Português (Portugal)' },
 ] as const
 
 const STORAGE_KEY = 'cinimate:language'
@@ -92,6 +96,8 @@ void i18n.init({
     es: { translation: es },
     de: { translation: de },
     fr: { translation: fr },
+    'pt-BR': { translation: ptBR },
+    'pt-PT': { translation: ptPT },
   },
   lng: optionFor(currentCode).ui,
   fallbackLng: 'en',
