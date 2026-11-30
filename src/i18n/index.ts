@@ -1,8 +1,9 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import en from './locales/en'
+import es from './locales/es'
 
-export type LanguageCode = 'en-US'
+export type LanguageCode = 'en-US' | 'es-ES'
 
 export type LanguageOption = {
   /** Stored value. */
@@ -18,6 +19,7 @@ export type LanguageOption = {
 
 export const languages: readonly LanguageOption[] = [
   { code: 'en-US', ui: 'en', intl: 'en-US', tmdb: 'en-US', label: 'English' },
+  { code: 'es-ES', ui: 'es', intl: 'es-ES', tmdb: 'es-ES', label: 'Español' },
 ] as const
 
 const STORAGE_KEY = 'cinimate:language'
@@ -81,7 +83,10 @@ export function setLanguage(code: LanguageCode): void {
 export const i18n = i18next.use(initReactI18next)
 
 void i18n.init({
-  resources: { en: { translation: en } },
+  resources: {
+    en: { translation: en },
+    es: { translation: es },
+  },
   lng: optionFor(currentCode).ui,
   fallbackLng: 'en',
   supportedLngs: languages.map((option) => option.ui),
