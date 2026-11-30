@@ -19,15 +19,31 @@ export type LanguageOption = {
   /** TMDB `language` query parameter. */
   tmdb: LanguageCode
   label: string
+  /** ISO 3166-1 alpha-2 code used by `flag-icons`. */
+  flag: string
 }
 
 export const languages: readonly LanguageOption[] = [
-  { code: 'en-US', ui: 'en', intl: 'en-US', tmdb: 'en-US', label: 'English' },
-  { code: 'es-ES', ui: 'es', intl: 'es-ES', tmdb: 'es-ES', label: 'Español' },
-  { code: 'de-DE', ui: 'de', intl: 'de-DE', tmdb: 'de-DE', label: 'Deutsch' },
-  { code: 'fr-FR', ui: 'fr', intl: 'fr-FR', tmdb: 'fr-FR', label: 'Français' },
-  { code: 'pt-BR', ui: 'pt-BR', intl: 'pt-BR', tmdb: 'pt-BR', label: 'Português (Brasil)' },
-  { code: 'pt-PT', ui: 'pt-PT', intl: 'pt-PT', tmdb: 'pt-PT', label: 'Português (Portugal)' },
+  { code: 'en-US', ui: 'en', intl: 'en-US', tmdb: 'en-US', label: 'English', flag: 'us' },
+  { code: 'es-ES', ui: 'es', intl: 'es-ES', tmdb: 'es-ES', label: 'Español', flag: 'es' },
+  { code: 'de-DE', ui: 'de', intl: 'de-DE', tmdb: 'de-DE', label: 'Deutsch', flag: 'de' },
+  { code: 'fr-FR', ui: 'fr', intl: 'fr-FR', tmdb: 'fr-FR', label: 'Français', flag: 'fr' },
+  {
+    code: 'pt-BR',
+    ui: 'pt-BR',
+    intl: 'pt-BR',
+    tmdb: 'pt-BR',
+    label: 'Português (Brasil)',
+    flag: 'br',
+  },
+  {
+    code: 'pt-PT',
+    ui: 'pt-PT',
+    intl: 'pt-PT',
+    tmdb: 'pt-PT',
+    label: 'Português (Portugal)',
+    flag: 'pt',
+  },
 ] as const
 
 const STORAGE_KEY = 'cinimate:language'

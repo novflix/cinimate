@@ -50,10 +50,26 @@
 }
 
 .language-select__value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.language-select__label-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: left;
+}
+
+.language-select .fi {
+  flex-shrink: 0;
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 14%);
 }
 
 .language-select__chevron {
@@ -139,7 +155,11 @@
 }
 
 .language-select__option-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .language-select__check {

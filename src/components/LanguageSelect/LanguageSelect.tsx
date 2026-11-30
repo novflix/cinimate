@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { AltArrowDownIcon } from '@solar-icons/react/linear/alt-arrow-down'
 import { CheckCircleIcon } from '@solar-icons/react/bold/check-circle'
+import 'flag-icons/css/flag-icons.min.css'
 import './LanguageSelect.css'
 
 export type LanguageSelectOption<T extends string> = {
   code: T
   label: string
+  flag: string
 }
 
 type LanguageSelectProps<T extends string> = {
@@ -85,7 +87,14 @@ function LanguageSelect<T extends string>({
         onClick={() => setOpen((current) => !current)}
         onKeyDown={onButtonKeyDown}
       >
-        <span className="language-select__value">{selected?.label}</span>
+        <span className="language-select__value">
+          {selected && (
+            <>
+              <span className={`fi fi-${selected.flag}`} aria-hidden="true" />
+              <span className="language-select__label-text">{selected.label}</span>
+            </>
+          )}
+        </span>
         <AltArrowDownIcon className="language-select__chevron" size={18} aria-hidden="true" />
       </button>
 
@@ -102,7 +111,10 @@ function LanguageSelect<T extends string>({
                   className={`language-select__option${active ? ' is-active' : ''}`}
                   onClick={() => select(option.code)}
                 >
-                  <span className="language-select__option-label">{option.label}</span>
+                  <span className="language-select__option-label">
+                    <span className={`fi fi-${option.flag}`} aria-hidden="true" />
+                    <span className="language-select__label-text">{option.label}</span>
+                  </span>
                   {active && (
                     <CheckCircleIcon className="language-select__check" size={18} aria-hidden="true" />
                   )}
