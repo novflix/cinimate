@@ -6,7 +6,14 @@ import { StarIcon } from '@solar-icons/react/bold/star'
 import { StarsIcon } from '@solar-icons/react/bold/stars'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { backdropUrl, formatRating, posterUrl, type PopularMediaItem } from '@/api/tmdb'
+import {
+  backdropSrcSet,
+  backdropUrl,
+  formatRating,
+  posterSrcSet,
+  posterUrl,
+  type PopularMediaItem,
+} from '@/api/tmdb'
 import SmartImage from '@/components/SmartImage/SmartImage'
 import { useLibrary } from '@/hooks/useLibrary'
 import { titlePath } from '@/navigation'
@@ -50,6 +57,8 @@ function ForYouSpotlight({ item, onDismiss, onSeen }: ForYouSpotlightProps) {
           <SmartImage
             className="spotlight__image"
             src={backdropUrl(item.backdrop, 'w1280')}
+            srcSet={backdropSrcSet(item.backdrop)}
+            sizes="(max-width: 768px) 100vw, (max-width: 2000px) 72vw, 1440px"
             alt=""
             fetchPriority="high"
             decoding="async"
@@ -57,7 +66,9 @@ function ForYouSpotlight({ item, onDismiss, onSeen }: ForYouSpotlightProps) {
         ) : item.poster ? (
           <SmartImage
             className="spotlight__image spotlight__image--poster"
-            src={posterUrl(item.poster, 'w500')}
+            src={posterUrl(item.poster, 'w780')}
+            srcSet={posterSrcSet(item.poster)}
+            sizes="(max-width: 768px) 100vw, (max-width: 2000px) 72vw, 1440px"
             alt=""
             decoding="async"
           />

@@ -152,18 +152,35 @@ export const heroSlidesResource = createResource(loadHeroSlides, {
   staleTime: 5 * 60_000,
 })
 
-export function backdropUrl(
-  path: string,
-  size: 'w780' | 'w1280' | 'original' = 'w1280',
-): string {
+export type BackdropSize = 'w780' | 'w1280' | 'original'
+export type PosterSize = 'w185' | 'w342' | 'w500' | 'w780' | 'original'
+
+export function backdropUrl(path: string, size: BackdropSize = 'w1280'): string {
   return `${IMAGE_ROOT}/${size}${path}`
 }
 
-export function posterUrl(
-  path: string,
-  size: 'w185' | 'w342' | 'w500' = 'w342',
-): string {
+/** Responsive candidates so wide heroes pick the sharpest backdrop the viewport needs. */
+export function backdropSrcSet(path: string): string {
+  return [
+    `${backdropUrl(path, 'w780')} 780w`,
+    `${backdropUrl(path, 'w1280')} 1280w`,
+    `${backdropUrl(path, 'original')} 1920w`,
+  ].join(', ')
+}
+
+export function posterUrl(path: string, size: PosterSize = 'w500'): string {
   return `${IMAGE_ROOT}/${size}${path}`
+}
+
+/** Responsive poster candidates, up to the original upload for dense/high-DPI displays. */
+export function posterSrcSet(path: string): string {
+  return [
+    `${posterUrl(path, 'w185')} 185w`,
+    `${posterUrl(path, 'w342')} 342w`,
+    `${posterUrl(path, 'w500')} 500w`,
+    `${posterUrl(path, 'w780')} 780w`,
+    `${posterUrl(path, 'original')} 1280w`,
+  ].join(', ')
 }
 
 // Profile photos use their own size set (w45, w185, h632, original).

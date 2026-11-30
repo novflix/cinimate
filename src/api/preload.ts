@@ -8,6 +8,7 @@ import {
   nowPlayingMediaResource,
   popularMediaResource,
   posterUrl,
+  type BackdropSize,
   type MediaKind,
 } from '@/api/tmdb'
 
@@ -100,7 +101,7 @@ export function preloadImage(url: string | null | undefined): void {
 
 export function preloadBackdrop(
   path: string | null | undefined,
-  size: 'w780' | 'w1280' | 'original' = 'w1280',
+  size: BackdropSize = 'w1280',
 ): void {
   if (path) preloadImage(backdropUrl(path, size))
 }
@@ -120,7 +121,7 @@ export function prefetchTitle(
     preloadBackdrop(artwork.backdrop)
   } else if (artwork.poster) {
     // The title page falls back to the poster when there is no backdrop.
-    preloadImage(posterUrl(artwork.poster, 'w500'))
+    preloadImage(posterUrl(artwork.poster, 'w780'))
   }
 }
 

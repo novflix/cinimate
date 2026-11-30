@@ -12,7 +12,7 @@ import { StarIcon } from '@solar-icons/react/bold/star'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { canPrefetchInBackground, preloadImage, prefetchTitle } from '@/api/preload'
-import { backdropUrl, formatRating, formatVotes } from '@/api/tmdb'
+import { backdropSrcSet, backdropUrl, formatRating, formatVotes } from '@/api/tmdb'
 import CarouselArrow from '@/components/CarouselArrow/CarouselArrow'
 import SmartImage from '@/components/SmartImage/SmartImage'
 import { useHeroSlides } from '@/hooks/useHeroSlides'
@@ -147,10 +147,7 @@ function HeroBanner() {
           >
             <SmartImage
               src={backdropUrl(item.backdrop, 'w1280')}
-              srcSet={`${backdropUrl(item.backdrop, 'w780')} 780w, ${backdropUrl(
-                item.backdrop,
-                'w1280',
-              )} 1280w, ${backdropUrl(item.backdrop, 'original')} 1920w`}
+              srcSet={backdropSrcSet(item.backdrop)}
               sizes="(max-width: 768px) 100vw, (max-width: 2000px) 72vw, 1440px"
               alt=""
               loading={itemIndex === 0 ? 'eager' : 'lazy'}

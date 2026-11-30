@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { posterUrl, type PopularMediaItem } from '@/api/tmdb'
+import { posterSrcSet, posterUrl, type PopularMediaItem } from '@/api/tmdb'
 import SmartImage from '@/components/SmartImage/SmartImage'
 import { useTrendingToday } from '@/hooks/useTrendingToday'
 import './AuthShowcase.css'
@@ -71,7 +71,16 @@ function AuthShowcase() {
                     key={`${row}-${item?.id ?? 'empty'}`}
                     className={`auth-showcase__poster${item ? '' : ' skeleton'}`}
                   >
-                    {item?.poster && <SmartImage src={posterUrl(item.poster)} alt="" />}
+                    {item?.poster && (
+                      <SmartImage
+                        src={posterUrl(item.poster, 'w500')}
+                        srcSet={posterSrcSet(item.poster)}
+                        sizes="(max-width: 768px) 150px, 200px"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                   </div>
                 ))}
               </div>

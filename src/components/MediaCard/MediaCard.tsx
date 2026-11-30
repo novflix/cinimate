@@ -11,6 +11,7 @@ import {
   formatDaysUntil,
   formatRating,
   formatReleaseDate,
+  posterSrcSet,
   posterUrl,
   type PopularMediaItem,
 } from '@/api/tmdb'
@@ -103,11 +104,8 @@ function MediaCard({
         {imagePath ? (
           <SmartImage
             className="media-card__image"
-            src={posterUrl(imagePath, 'w342')}
-            srcSet={`${posterUrl(imagePath, 'w185')} 185w, ${posterUrl(imagePath, 'w342')} 342w, ${posterUrl(
-              imagePath,
-              'w500',
-            )} 500w`}
+            src={posterUrl(imagePath, 'w500')}
+            srcSet={posterSrcSet(imagePath)}
             sizes="(max-width: 768px) 44vw, 205px"
             alt=""
             loading={priority ? 'eager' : 'lazy'}

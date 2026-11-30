@@ -8,7 +8,7 @@ import { StarIcon } from '@solar-icons/react/bold/star'
 import { AltArrowLeftIcon } from '@solar-icons/react/linear/alt-arrow-left'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { backdropUrl, daysUntil, posterUrl } from '@/api/tmdb'
+import { backdropSrcSet, backdropUrl, daysUntil, posterSrcSet, posterUrl } from '@/api/tmdb'
 import type { TitleDetails } from '@/api/details'
 import SmartImage from '@/components/SmartImage/SmartImage'
 import { useLibrary } from '@/hooks/useLibrary'
@@ -85,15 +85,10 @@ function TitleHero({ details }: TitleHeroProps) {
           src={
             details.backdrop
               ? backdropUrl(details.backdrop, 'w1280')
-              : posterUrl(imagePath, 'w500')
+              : posterUrl(imagePath, 'w780')
           }
           srcSet={
-            details.backdrop
-              ? `${backdropUrl(details.backdrop, 'w780')} 780w, ${backdropUrl(
-                  details.backdrop,
-                  'w1280',
-                )} 1280w, ${backdropUrl(details.backdrop, 'original')} 1920w`
-              : undefined
+            details.backdrop ? backdropSrcSet(details.backdrop) : posterSrcSet(imagePath)
           }
           sizes="(max-width: 768px) 100vw, (max-width: 2000px) 72vw, 1440px"
           alt=""
