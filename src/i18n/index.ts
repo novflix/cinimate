@@ -1,9 +1,10 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import de from './locales/de'
 import en from './locales/en'
 import es from './locales/es'
 
-export type LanguageCode = 'en-US' | 'es-ES'
+export type LanguageCode = 'en-US' | 'es-ES' | 'de-DE'
 
 export type LanguageOption = {
   /** Stored value. */
@@ -20,6 +21,7 @@ export type LanguageOption = {
 export const languages: readonly LanguageOption[] = [
   { code: 'en-US', ui: 'en', intl: 'en-US', tmdb: 'en-US', label: 'English' },
   { code: 'es-ES', ui: 'es', intl: 'es-ES', tmdb: 'es-ES', label: 'Español' },
+  { code: 'de-DE', ui: 'de', intl: 'de-DE', tmdb: 'de-DE', label: 'Deutsch' },
 ] as const
 
 const STORAGE_KEY = 'cinimate:language'
@@ -86,6 +88,7 @@ void i18n.init({
   resources: {
     en: { translation: en },
     es: { translation: es },
+    de: { translation: de },
   },
   lng: optionFor(currentCode).ui,
   fallbackLng: 'en',
